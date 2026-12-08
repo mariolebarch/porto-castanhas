@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porto Castanhas · Castanhas com entrega em Ipatinga</title>
+<meta name="description" content="Castanha de caju, castanha-do-pará, granola low carb e mix de castanhas embalados a vácuo. Entrega por mototáxi em Ipatinga e envio pelos Correios.">
+<meta name="theme-color" content="#A8171A">
+<meta property="og:title" content="Porto Castanhas">
+<meta property="og:description" content="Castanha boa cai bem. Peça online com entrega em Ipatinga e região.">
+<meta property="og:image" content="assets/caju-pilha.jpg">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Lora:ital,wght@0,500;0,600;1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header class="hd" id="hd">
+ <a class="brand" href="#inicio" aria-label="Porto Castanhas, início"><img src="assets/logo-branca.png" alt="Porto Castanhas" width="122" height="40"></a>
+ <nav aria-label="Seções"><a href="#produtos">Produtos</a><a href="#entrega">Entrega</a><a href="#empresas">Empresas</a><a href="#duvidas">Dúvidas</a></nav>
+ <button class="cartbtn" id="openCart" aria-label="Abrir carrinho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span class="lbl">Carrinho</span><span class="count" id="count">0</span></button>
+</header>
+
+<main>
+<!-- ===== HERO ===== -->
+<section class="hero grain" id="inicio">
+ <div class="nutfield" aria-hidden="true" data-count="16" data-size="140" data-dir="-1"></div>
+ <div class="wrap">
+  <div>
+   <p class="kick">Ipatinga · Vale do Aço</p>
+   <h1><span class="ln"><span>Castanha</span></span><span class="ln"><span>boa cai bem</span></span><span class="ln"><span class="it">a qualquer hora.</span></span></h1>
+   <p class="lede">Castanha de caju, castanha-do-pará, granola low carb e mix de castanhas, tudo embalado a vácuo. Escolha, calcule o frete pelo CEP e receba em casa.</p>
+   <div class="ctas">
+    <a class="btn wh" href="#produtos">Montar meu pedido <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="btn ghost" href="#entrega">Calcular frete</a>
+   </div>
+  </div>
+  <figure class="hero-card">
+   <svg class="badge" viewBox="0 0 128 128" aria-hidden="true"><circle class="ring" cx="64" cy="64" r="62"/><defs><path id="circ" d="M64 64 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0"/></defs><text><textPath href="#circ">Embalada a vácuo · Ipatinga · </textPath></text></svg>
+   <img src="assets/caju-pilha.jpg" alt="Pacotes de castanha de caju embalados a vácuo" width="760" height="1013">
+   <p>Castanha de caju 500 g <b id="heroPrice">R$ 48</b></p>
+  </figure>
+ </div>
+</section>
+
+<div class="marquee red" data-dir="-1" aria-hidden="true"><div class="mq-track"><span>Embalada a vácuo <img class="mqnut" data-nut="caju" data-i="1" alt=""> <em class="it">zelamos pela sua saúde</em> <img class="mqnut" data-nut="para" data-i="2" alt=""> Entrega por mototáxi <img class="mqnut" data-nut="caju" data-i="3" alt=""> Pix ou cartão <img class="mqnut" data-nut="para" data-i="4" alt=""></span></div></div>
+
+<!-- ===== VITRINE ===== -->
+<section class="band" id="produtos">
+ <div class="nutfield" aria-hidden="true" data-count="8" data-size="110" data-dir="1" data-front="no"></div>
+ <div class="wrap">
+  <div class="sec-hd">
+   <div data-rv><p class="kick">Tabela de preços</p><h2>Escolha a sua <span class="it">castanha</span></h2></div>
+   <p class="lede" data-rv style="--d:1">Escolha o peso e a quantidade. O frete é calculado pelo CEP no carrinho, e o pedido chega no seu WhatsApp pronto para pagar.</p>
+  </div>
+  <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div></div>
+  <p class="obs">*Valores sem a taxa de entrega. Estoque atualizado em tempo real.</p>
+ </div>
+</section>
+
+<!-- ===== MANIFESTO: palavras acendem com a rolagem ===== -->
+<section class="band manifesto">
+ <div class="nutfield" aria-hidden="true" data-count="7" data-size="130" data-dir="-1" data-front="no"></div>
+ <div class="wrap">
+  <p class="kick" style="margin-bottom:28px">Quem somos</p>
+  <p class="big" data-words>Há três anos selecionamos castanhas inteiras, fechamos cada pacote a vácuo aqui em Ipatinga e entregamos no conforto da sua casa.</p>
+  <p class="sign"><img src="assets/logo-vermelha.png" alt="" width="141" height="46">porto, porque castanha boa tem que chegar.</p>
+ </div>
+</section>
+
+<!-- ===== ROLAGEM HORIZONTAL: por que castanha ===== -->
+<section class="hscroll" aria-label="Por que comer castanhas">
+ <div class="hs-sticky">
+  <div class="hs-head">
+   <div><p class="kick">Saúde no bolso</p><h2 style="margin-top:16px">Por que <span class="it">castanha?</span></h2></div>
+   <div class="hs-bar" aria-hidden="true"><i></i></div>
+  </div>
+  <div class="hs-track">
+   <article class="panel"><img class="bg" src="assets/para-pilha.jpg" alt="" loading="lazy"><em>01</em><h3>Pele saudável</h3><p>A castanha-do-pará é fonte de selênio, um mineral antioxidante. Uma ou duas por dia já fazem parte da rotina.</p></article>
+   <article class="panel"><img class="bg" src="assets/caju-pilha.jpg" alt="" loading="lazy"><em>02</em><h3>Coração em dia</h3><p>Gorduras boas no lugar dos ultraprocessados. Um punhado de castanhas é um lanche que sustenta.</p></article>
+   <article class="panel solid"><div class="pk" aria-hidden="true"><img data-nut="caju" data-i="0"><img data-nut="para" data-i="1"><img data-nut="caju" data-i="2"><img data-nut="para" data-i="3"><img data-nut="caju" data-i="1"></div><em>03</em><h3>Pós-treino de respeito</h3><p>Energia e proteína vegetal para recuperar depois da academia, sem açúcar escondido.</p></article>
+   <article class="panel"><img class="bg" src="assets/caju-pacote.jpg" alt="" loading="lazy"><em>04</em><h3>Lanche da noite</h3><p>Troque o biscoito por um punhado de castanha de caju. Crocante e sem preparo.</p></article>
+   <article class="panel"><img class="bg" src="assets/granola.jpg" alt="" loading="lazy"><em>05</em><h3>Café da manhã</h3><p>Granola low carb zero açúcar com iogurte ou frutas. Rápido para quem sai cedo.</p></article>
+   <article class="panel"><img class="bg" src="assets/para-pacote.jpg" alt="" loading="lazy"><em>06</em><h3>Na bolsa, sem guerra</h3><p>Quem tem castanha na bolsa não quer guerra com ninguém. Leve para o trabalho, a escola e a viagem.</p></article>
+  </div>
+  <p class="hs-note">Conteúdo informativo. Não substitui a orientação de um nutricionista.</p>
+ </div>
+</section>
+
+<!-- ===== ENTREGA ===== -->
+<section class="band entrega" id="entrega">
+ <div class="nutfield" aria-hidden="true" data-count="6" data-size="120" data-dir="1" data-front="no"></div>
+ <div class="wrap">
+  <div class="grid2">
+   <div>
+    <div data-rv><p class="kick">Entrega</p><h2 style="margin-top:18px">Da nossa porta <span class="it">até a sua</span></h2></div>
+    <p class="lede" style="margin-top:22px" data-rv>Todos os pedidos saem de Ipatinga-MG. Na região, a entrega é por mototáxi com taxa fixa por bairro, identificado pelo próprio CEP. Para outras cidades, enviamos pelos Correios.</p>
+    <figure class="routebox" data-rv>
+     <svg viewBox="0 0 600 300" role="img" aria-label="Exemplo de rota do mototáxi saindo do Jardim Panorama, com a taxa de cada bairro">
+      <path id="routeBase" d="M40 250 C120 250 130 150 220 160 S 330 260 400 200 S 470 70 560 60"/>
+      <path id="routeDone" d="M40 250 C120 250 130 150 220 160 S 330 260 400 200 S 470 70 560 60"/>
+      <path id="routePath" d="M40 250 C120 250 130 150 220 160 S 330 260 400 200 S 470 70 560 60"/>
+      <g class="stop" data-at="0"><circle r="9"/><text x="0" y="30" text-anchor="middle">Saída · Jd. Panorama</text></g>
+      <g class="stop" data-at=".2"><circle r="9"/><text x="0" y="-18" text-anchor="middle">Centro</text><text class="pr" x="0" y="34" text-anchor="middle">R$ 7,80</text></g>
+      <g class="stop" data-at=".42"><circle r="9"/><text x="0" y="-18" text-anchor="middle">Cariru</text><text class="pr" x="0" y="34" text-anchor="middle">R$ 11,80</text></g>
+      <g class="stop" data-at=".62"><circle r="9"/><text x="0" y="34" text-anchor="middle">Bom Retiro</text><text class="pr" x="0" y="-18" text-anchor="middle">R$ 12,90</text></g>
+      <g class="stop" data-at=".82"><circle r="9"/><text x="-14" y="5" text-anchor="end">Bela Vista</text><text class="pr" x="16" y="5">R$ 16,40</text></g>
+      <g class="stop" data-at="1"><circle r="9"/><text x="0" y="-18" text-anchor="middle">Barra Alegre</text><text class="pr" x="0" y="34" text-anchor="middle">R$ 21,50</text></g>
+      <g id="moto"><g transform="translate(-22,-30)"><rect x="0" y="0" width="44" height="30" rx="15" fill="#A8171A"/><path d="M10 21a4 4 0 1 0 0.01 0M34 21a4 4 0 1 0 0.01 0M10 21h7l5-8h6l6 8M20 13l-3-4h-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+     </svg>
+     <figcaption>Role a página para ver o mototáxi sair. Valores reais da tabela de bairros.</figcaption>
+    </figure>
+   </div>
+   <form class="calc" id="fcalc" novalidate data-rv>
+    <h3>Quanto fica o frete?</h3>
+    <p class="note" style="color:#CDBBB3">Digite o CEP: o bairro é identificado sozinho. Com itens no carrinho, o peso entra automático.</p>
+    <div class="two">
+     <label>CEP de entrega<input id="fCep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"></label>
+     <label>Peso<select id="fPeso"><option value="cart">Do carrinho</option><option value="250">250 g</option><option value="500">500 g</option><option value="1000">1 kg</option><option value="2000">2 kg</option><option value="5000">5 kg</option></select></label>
+    </div>
+    <button class="btn wh" type="submit">Calcular entrega</button>
+    <div class="res" id="fRes" aria-live="polite"><span>Informe um CEP com 8 números.</span></div>
+   </form>
+  </div>
+  <div class="how">
+   <div data-rv><em>01</em><b>Escolha</b><p>Peso e quantidade direto na vitrine.</p></div>
+   <div data-rv style="--d:1"><em>02</em><b>Informe o CEP</b><p>O bairro sai do CEP e a taxa aparece no carrinho.</p></div>
+   <div data-rv style="--d:2"><em>03</em><b>Confirme</b><p>Endereço e forma de pagamento: Pix ou cartão.</p></div>
+   <div data-rv style="--d:3"><em>04</em><b>Receba</b><p>O pedido vai para o WhatsApp e sai em até 1 dia útil.</p></div>
+  </div>
+ </div>
+</section>
+
+<div class="marquee" data-dir="1" aria-hidden="true"><div class="mq-track"><span>Castanha de caju <img class="mqnut" data-nut="caju" data-i="5" alt=""> Castanha-do-pará <img class="mqnut" data-nut="para" data-i="6" alt=""> Granola low carb <img class="mqnut" data-nut="caju" data-i="7" alt=""> Mix tropical nuts <img class="mqnut" data-nut="para" data-i="8" alt=""></span></div></div>
+
+<!-- ===== EMPRESAS ===== -->
+<section class="band emp grain" id="empresas">
+ <div class="nutfield" aria-hidden="true" data-count="7" data-size="130" data-dir="1" data-front="no"></div>
+ <div class="wrap">
+  <div class="photo" data-rv><img src="assets/para-pilha.jpg" alt="Pacotes de castanha-do-pará empilhados" loading="lazy"><img src="assets/caju-pacote.jpg" alt="Pacote de castanha de caju embalado a vácuo" loading="lazy"></div>
+  <div>
+   <p class="kick">Empresas e revenda</p>
+   <h2 style="margin-top:18px">Compra em <span class="it">quantidade</span></h2>
+   <p class="lede">Para empórios, padarias, academias, restaurantes e revendas. Informe o produto, a quantidade e o CNPJ: o preço e o prazo voltam pelo WhatsApp.</p>
+   <ul><li>Castanha de caju e castanha-do-pará</li><li>Preço sob consulta</li><li>Envio para todo o Brasil</li></ul>
+   <button class="btn wh" type="button" data-quote="0">Pedir cotação <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+  </div>
+ </div>
+</section>
+
+<!-- ===== DÚVIDAS ===== -->
+<section class="band" id="duvidas">
+ <div class="wrap faq-grid">
+  <div data-rv><p class="kick">Dúvidas</p><h2 style="margin-top:18px">Perguntas <span class="it" style="color:var(--red)">frequentes</span></h2><p class="lede" style="margin-top:20px">Não achou? Chame no <a id="faqWa" href="#" target="_blank" rel="noopener">WhatsApp (31) 98291-7047</a>.</p></div>
+  <div class="faq">
+   <details><summary>Como é feito o pagamento?</summary><p>Ao confirmar o pedido você escolhe Pix ou cartão de crédito. Enviamos a chave Pix ou o link de pagamento pelo WhatsApp, e o pedido segue para separação assim que o pagamento é confirmado.</p></details>
+   <details><summary>Como é calculada a entrega por mototáxi?</summary><p>A taxa é fixa por bairro e é identificada automaticamente pelo CEP. Se o seu bairro ainda não estiver na tabela, mostramos um valor estimado e confirmamos pelo WhatsApp antes do pagamento.</p></details>
+   <details><summary>Qual o prazo de entrega?</summary><p>Na região de Ipatinga, até 1 dia útil após o pagamento. Para outras cidades, o prazo aparece junto com o frete, de acordo com a região do CEP.</p></details>
+   <details><summary>Como guardar as castanhas?</summary><p>Fechadas a vácuo, guarde em local fresco, seco e longe da luz. Depois de abrir, passe para um pote bem fechado; a geladeira ajuda a conservar o sabor por mais tempo.</p></details>
+   <details><summary>E se o produto estiver esgotado?</summary><p>O estoque da vitrine é atualizado em tempo real. Se um peso aparecer como esgotado, chame no WhatsApp para saber quando chega a próxima remessa.</p></details>
+   <details><summary>Vocês vendem para empresas?</summary><p>Sim. Use o botão "Pedir cotação" na seção de empresas e revenda.</p></details>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="nutfield" aria-hidden="true" data-count="9" data-size="120" data-dir="-1" data-front="no"></div>
+ <div class="wrap">
+  <div class="ft-cta"><h2>Castanha selecionada,<br><span class="it">direto de Ipatinga.</span></h2>
+   <div class="ctas"><a class="btn wh" href="#produtos">Fazer meu pedido</a><a class="btn ghost" id="igBtn" href="#" target="_blank" rel="noopener">Siga @porto_castanhas</a></div></div>
+  <div class="ft">
+   <a href="#inicio" aria-label="Porto Castanhas, início"><img src="assets/logo-branca.png" alt="Porto Castanhas" width="165" height="54"></a>
+   <div style="display:grid;gap:6px">
+    <p><a id="ftWa" href="#" target="_blank" rel="noopener">WhatsApp (31) 98291-7047</a> · <a id="ftCat" href="#" target="_blank" rel="noopener">Catálogo</a> · <a id="ftIg" href="#" target="_blank" rel="noopener">Instagram</a></p>
+    <p class="fine">Rua Serra do Mar, 615 · Jardim Panorama · Ipatinga-MG · CEP 35164-238. Fretes dos Correios são estimados e confirmados junto com o pedido.</p>
+   </div>
+  </div>
+ </div>
+</footer>
+
+<div class="ov" id="ov"></div>
+
+<aside class="drawer" id="drawer" aria-label="Carrinho" aria-hidden="true">
+ <div class="dh"><h3>Seu carrinho</h3><button class="x" data-close aria-label="Fechar carrinho">×</button></div>
+ <div class="items" id="items"></div>
+ <div class="df">
+  <div class="cep"><input id="cCep" inputmode="numeric" placeholder="CEP para a entrega" maxlength="9" aria-label="CEP para a entrega"><button class="btn out" id="cCalc">Calcular</button></div>
+  <div class="tot" id="tot"></div>
+  <button class="btn" id="goCheckout">Fechar pedido</button>
+ </div>
+</aside>
+
+<section class="modal" id="mCheckout" role="dialog" aria-modal="true" aria-labelledby="ckT" aria-hidden="true">
+ <div class="mh"><h3 id="ckT">Finalizar pedido</h3><button class="x" data-close aria-label="Fechar">×</button></div>
+ <form class="mb" id="ckForm">
+  <div class="sum" id="ckSum"></div>
+  <div class="fg">
+   <label class="s6">Nome completo<input name="nome" required autocomplete="name"></label>
+   <label class="s3">WhatsApp<input name="tel" required inputmode="tel" autocomplete="tel" placeholder="(31) 90000-0000"></label>
+   <label class="s3">E-mail (opcional)<input name="email" type="email" autocomplete="email"></label>
+   <label class="s2">CEP<input name="cep" id="kCep" required inputmode="numeric" maxlength="9" autocomplete="postal-code"></label>
+   <p class="s4 note" id="kSt" aria-live="polite" style="align-self:end;padding-bottom:12px">Digite o CEP: rua, bairro e cidade são preenchidos sozinhos.</p>
+   <label class="s4">Rua<input name="rua" required autocomplete="address-line1"></label>
+   <label class="s2">Número<input name="num" required></label>
+   <label class="s3">Complemento<input name="comp" autocomplete="address-line2"></label>
+   <label class="s3">Bairro<input name="bairro" required></label>
+   <label class="s4">Cidade<input name="cidade" required autocomplete="address-level2"></label>
+   <label class="s2">UF<input name="uf" required maxlength="2" autocomplete="address-level1"></label>
+  </div>
+  <div>
+   <p style="font-weight:600;font-size:14px;margin-bottom:8px">Forma de pagamento</p>
+   <div class="pay">
+    <label><input type="radio" name="pag" value="Pix" checked><span><b>Pix</b><small>Chave enviada na confirmação do pedido.</small></span></label>
+    <label><input type="radio" name="pag" value="Cartão de crédito"><span><b>Cartão de crédito</b><small>Link de pagamento seguro enviado pelo WhatsApp.</small></span></label>
+   </div>
+  </div>
+  <label>Observações<textarea name="obs" rows="2"></textarea></label>
+  <p class="err" id="ckErr" aria-live="assertive"></p>
+  <button class="btn" type="submit" id="ckBtn">Confirmar pedido</button>
+ </form>
+ <div class="mb" id="ckDone" hidden>
+  <div class="okline"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span><div><h3 id="ckNum">Pedido registrado</h3><p class="note">Último passo: envie o resumo pelo WhatsApp para receber o Pix ou o link do cartão.</p></div></div>
+  <pre class="ord" id="ckTxt"></pre>
+  <div class="ctas"><a class="btn" id="ckWa" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a><button class="btn out" type="button" data-copy="ckTxt">Copiar pedido</button></div>
+ </div>
+</section>
+
+<section class="modal" id="mQuote" role="dialog" aria-modal="true" aria-labelledby="qT" aria-hidden="true">
+ <div class="mh"><h3 id="qT">Cotação para empresas</h3><button class="x" data-close aria-label="Fechar">×</button></div>
+ <form class="mb" id="qForm">
+  <div class="fg">
+   <label class="s4">Produto<select name="prod" id="qProd"></select></label>
+   <label class="s2">Quantidade (kg)<input name="kg" type="number" min="1" step="1" value="5" required></label>
+   <label class="s6">CNPJ<input name="cnpj" required inputmode="numeric" placeholder="00.000.000/0000-00"></label>
+   <label class="s6">Razão social ou nome da empresa<input name="emp" required autocomplete="organization"></label>
+   <label class="s3">Responsável<input name="nome" required autocomplete="name"></label>
+   <label class="s3">WhatsApp<input name="tel" required inputmode="tel" autocomplete="tel"></label>
+   <label class="s2">CEP de entrega<input name="cep" required inputmode="numeric" maxlength="9"></label>
+   <label class="s4">Cidade/UF<input name="cid" required></label>
+  </div>
+  <button class="btn" type="submit">Gerar pedido de cotação</button>
+ </form>
+ <div class="mb" id="qDone" hidden>
+  <pre class="ord" id="qTxt"></pre>
+  <div class="ctas"><a class="btn" id="qWa" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a><button class="btn out" type="button" data-copy="qTxt">Copiar texto</button></div>
+ </div>
+</section>
+
+<div class="toast" id="toast" role="status"><span id="toastT">Adicionado ao carrinho</span><button id="toastB">Ver carrinho</button></div>
+
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/castanhas.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/frete.js"></script>
+<script src="js/loja.js"></script>
+</body>
+</html>
