@@ -7,8 +7,8 @@
       (dados de exemplo salvos só no navegador).
    ===================================================================== */
 window.PC_CONFIG = {
-  supabaseUrl: '',          // ex.: 'https://abcdefgh.supabase.co'
-  supabaseAnonKey: '',      // ex.: 'eyJhbGciOi...'
+  supabaseUrl: 'https://zdlwajzmrqsbnxixxkvp.supabase.co',          // ex.: 'https://abcdefgh.supabase.co'
+  supabaseAnonKey: 'sb_publishable__wsyOAzCsvJWCyKJm6fmXg_bKRBBq33',      // ex.: 'eyJhbGciOi...'
 
   whatsapp: '553182917047', // número do WhatsApp Business (só números, com 55)
   catalogo: 'https://wa.me/c/553182917047',
