@@ -374,3 +374,5 @@ pre.ord { white-space: pre-wrap; background: var(--sand); border-radius: 14px; p
   .hero-pair .badge { width: 72px; height: 72px; top: -24px; left: -14px; }
 }
 @media (max-width: 760px) { .hero-pair { width: 100%; gap: 16px; padding: 20px 6px 40px; } .hero-pair .hc-b { transform: rotate(4deg) translateY(24px); } }
+/* topo: os dois cartões um pouco maiores no computador (avançam no espaço entre as colunas) */
+@media (min-width: 981px) { .hero-pair { width: calc(100% + 64px); margin-left: -64px; } .hero-pair .badge { left: -24px; top: -44px; } }
