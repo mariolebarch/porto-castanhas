@@ -92,14 +92,9 @@ label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
 .mq-track { display: flex; width: max-content; will-change: transform; }
 .mq-track span { display: flex; align-items: center; gap: 34px; padding-right: 34px; font: 600 clamp(26px, 3.6vw, 52px)/1 Oswald, sans-serif; text-transform: uppercase; white-space: nowrap; }
 .mq-track .it { font-size: .85em; color: var(--red); } .marquee.red .it { color: var(--gold); }
-.mq-track .mqnut { width: 54px; height: 54px; flex: none; filter: drop-shadow(0 6px 6px rgb(0 0 0/.25)); }
+.mq-track .dot { font-style: normal; color: var(--gold); margin: 0 .6em; }
 
 /* ---------- castanhas flutuantes ---------- */
-.nutfield { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.nut { position: absolute; left: 0; top: 0; height: auto; will-change: transform; z-index: 0; filter: drop-shadow(0 16px 14px rgb(50 12 6/.32)); user-select: none; }
-.nut.far { filter: blur(1.8px) drop-shadow(0 10px 10px rgb(50 12 6/.25)); opacity: .85; }
-.nut.near { z-index: 0; filter: blur(.4px) drop-shadow(0 26px 22px rgb(50 12 6/.38)); }
-.manifesto .nut, .entrega .nut, #produtos .nut { opacity: .9; }
 
 /* ---------- vitrine ---------- */
 .sec-hd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .6fr); gap: 20px 60px; align-items: end; margin-bottom: clamp(36px, 5vw, 64px); position: relative; z-index: 1; }
@@ -116,9 +111,7 @@ label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
 .card:hover .pic img { transform: scale(1.06); }
 .pic::after { content: ""; position: absolute; inset: 0; background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255/.22), transparent 45%); opacity: 0; transition: opacity .3s; }
 .card:hover .pic::after { opacity: 1; }
-.pktile { position: absolute; inset: 0; background: radial-gradient(70% 80% at 70% 20%, #C4383B, var(--red) 60%, var(--red-d)); overflow: hidden; }
-.pktile img { width: 22% !important; object-fit: contain !important; }
-.card:hover .pktile img { transform: translateY(-6px) rotate(10deg); }
+.pktile { position: absolute; inset: 0; display: grid; place-items: center; background: var(--red); color: #fff; font: 600 28px/1.1 Oswald, sans-serif; text-transform: uppercase; text-align: center; padding: 24px; }
 .tag { position: absolute; top: 16px; left: 16px; background: var(--paper); color: var(--red); font-weight: 700; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding: 7px 12px; border-radius: 999px; z-index: 1; }
 .tag.esg { background: var(--ink); color: #fff; left: auto; right: 16px; }
 .tag.low { background: var(--gold); color: var(--ink); left: auto; right: 16px; }
@@ -169,11 +162,6 @@ label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
 .panel h3 { font-size: clamp(28px, 2.6vw, 38px); margin-bottom: 10px; }
 .panel p { color: #F6D7D0; font-size: 15px; max-width: 34ch; }
 .panel.solid { background: var(--gold); color: var(--ink); } .panel.solid::before { display: none; } .panel.solid p { color: var(--ink); } .panel.solid em { color: var(--red); }
-.panel.solid .pk { position: absolute; inset: 20px 20px 46% 20px; z-index: -1; }
-.pk img, .pktile img { position: absolute; width: 34%; height: auto; filter: drop-shadow(0 14px 12px rgb(60 20 0/.35)); transition: transform .8s var(--ease); }
-.pk img:nth-child(1) { left: 4%; top: 10%; rotate: -20deg; } .pk img:nth-child(2) { left: 34%; top: 0; rotate: 15deg; width: 26%; } .pk img:nth-child(3) { right: 2%; top: 22%; rotate: 60deg; }
-.pk img:nth-child(4) { left: 22%; top: 46%; rotate: -70deg; width: 24%; } .pk img:nth-child(5) { left: 52%; top: 52%; rotate: 140deg; width: 30%; }
-.panel.solid:hover .pk img { transform: translateY(-8px) rotate(8deg); }
 .hs-note { width: min(1240px, 100% - 2 * max(5vw, 18px)); margin: 26px auto 0; font-size: 12px; color: #E9A99C; }
 
 /* ---------- entrega ---------- */
@@ -290,7 +278,7 @@ pre.ord { white-space: pre-wrap; background: var(--sand); border-radius: 14px; p
 .toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toast.show { transform: translate(-50%, 0); visibility: visible; }
 .toast button { border: 0; background: #fff; color: var(--red); border-radius: 999px; min-height: 38px; padding: 0 16px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-.flynut { position: fixed; left: 0; top: 0; width: 64px; height: auto; filter: drop-shadow(0 8px 8px rgb(0 0 0/.3)); z-index: 80; pointer-events: none; }
+.flynut { position: fixed; left: 0; top: 0; width: 64px; height: 64px; object-fit: cover; border-radius: 50%; filter: drop-shadow(0 8px 8px rgb(0 0 0/.3)); z-index: 80; pointer-events: none; }
 .demo-bar { position: fixed; left: 12px; bottom: 12px; z-index: 25; background: var(--gold); color: var(--ink); font-size: 12px; font-weight: 600; padding: 8px 14px; border-radius: 999px; box-shadow: var(--sh); }
 .demo-bar a { font-weight: 700; }
 
@@ -319,9 +307,23 @@ pre.ord { white-space: pre-wrap; background: var(--sand); border-radius: 14px; p
   .ctas .btn { flex: 1 1 auto; }
   .price { font-size: 34px; }
   details p { padding-right: 0; }
-  .mq-track .mqnut { width: 40px; height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   .hero h1 .ln > span { transform: none; }
 }
+
+/* ===== ABERTURA: castanhas caindo no potinho (js/potinho.js) ===== */
+.potinho { position: relative; height: 340vh; background: #F3E7D6; }
+.potinho .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.potinho canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.potinho .copy { position: absolute; left: 0; right: 0; top: clamp(100px, 14vh, 150px); text-align: center; padding: 0 24px; pointer-events: none; }
+.potinho .copy h2 { color: var(--ink); font-size: clamp(34px, 4.6vw, 68px); line-height: 1; }
+.potinho .copy h2 em { font: italic 600 .6em/1.15 Lora, serif; color: var(--red); display: block; text-transform: none; margin-top: .25em; }
+.potinho .cta { margin-top: 22px; translate: 0 10px; opacity: 0; pointer-events: none; transition: opacity .5s, translate .5s; }
+.potinho.done .cta { opacity: 1; translate: 0 0; pointer-events: auto; }
+.potinho .rolar { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font: 600 12px/1 Montserrat, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--red); transition: opacity .4s; animation: rolar 1.8s ease-in-out infinite; }
+.potinho.andou .rolar { opacity: 0; }
+@keyframes rolar { 50% { translate: 0 6px; } }
+@media (max-width: 760px) { .potinho { height: 280vh; } }
+@media (prefers-reduced-motion: reduce) { .potinho { height: 100svh; } .potinho .cta { opacity: 1; translate: 0 0; pointer-events: auto; } .potinho .rolar { display: none; } }

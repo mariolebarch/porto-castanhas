@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Porto Castanhas · Castanhas com entrega em Ipatinga</title>
-<meta name="description" content="Castanha de caju, castanha-do-pará, granola low carb e mix de castanhas embalados a vácuo. Entrega por mototáxi em Ipatinga e envio pelos Correios.">
+<meta name="description" content="Castanha de caju, castanha-do-pará e granola low carb embaladas a vácuo. Entrega por mototáxi em Ipatinga e envio pelos Correios.">
 <meta name="theme-color" content="#A8171A">
 <meta property="og:title" content="Porto Castanhas">
 <meta property="og:description" content="Castanha boa cai bem. Peça online com entrega em Ipatinga e região.">
@@ -24,14 +24,22 @@
 </header>
 
 <main>
+<!-- ===== ABERTURA: castanhas dos montinhos caem no potinho conforme a rolagem (js/potinho.js) ===== -->
+<section class="potinho" id="potinho" aria-label="Castanhas de caju e do pará caindo no potinho de vidro">
+ <div class="stage">
+  <canvas aria-hidden="true"></canvas>
+  <div class="copy"><h2>Do montinho ao seu potinho<em>castanha selecionada, grão por grão</em></h2><a class="btn cta" href="#produtos">Montar meu pedido</a></div>
+  <p class="rolar" aria-hidden="true">Role para baixo</p>
+ </div>
+</section>
+
 <!-- ===== HERO ===== -->
 <section class="hero grain" id="inicio">
- <div class="nutfield" aria-hidden="true" data-count="16" data-size="140" data-dir="-1"></div>
  <div class="wrap">
   <div>
    <p class="kick">Ipatinga · Vale do Aço</p>
    <h1><span class="ln"><span>Castanha</span></span><span class="ln"><span>boa cai bem</span></span><span class="ln"><span class="it">a qualquer hora.</span></span></h1>
-   <p class="lede">Castanha de caju, castanha-do-pará, granola low carb e mix de castanhas, tudo embalado a vácuo. Escolha, calcule o frete pelo CEP e receba em casa.</p>
+   <p class="lede">Castanha de caju, castanha-do-pará e granola low carb, tudo embalado a vácuo. Escolha, calcule o frete pelo CEP e receba em casa.</p>
    <div class="ctas">
     <a class="btn wh" href="#produtos">Montar meu pedido <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
     <a class="btn ghost" href="#entrega">Calcular frete</a>
@@ -45,11 +53,10 @@
  </div>
 </section>
 
-<div class="marquee red" data-dir="-1" aria-hidden="true"><div class="mq-track"><span>Embalada a vácuo <img class="mqnut" data-nut="caju" data-i="1" alt=""> <em class="it">zelamos pela sua saúde</em> <img class="mqnut" data-nut="para" data-i="2" alt=""> Entrega por mototáxi <img class="mqnut" data-nut="caju" data-i="3" alt=""> Pix ou cartão <img class="mqnut" data-nut="para" data-i="4" alt=""></span></div></div>
+<div class="marquee red" data-dir="-1" aria-hidden="true"><div class="mq-track"><span>Embalada a vácuo <i class="dot" aria-hidden="true">•</i> <em class="it">zelamos pela sua saúde</em> <i class="dot" aria-hidden="true">•</i> Entrega por mototáxi <i class="dot" aria-hidden="true">•</i> Pix ou cartão <i class="dot" aria-hidden="true">•</i> </span></div></div>
 
 <!-- ===== VITRINE ===== -->
 <section class="band" id="produtos">
- <div class="nutfield" aria-hidden="true" data-count="8" data-size="110" data-dir="1" data-front="no"></div>
  <div class="wrap">
   <div class="sec-hd">
    <div data-rv><p class="kick">Tabela de preços</p><h2>Escolha a sua <span class="it">castanha</span></h2></div>
@@ -62,7 +69,6 @@
 
 <!-- ===== MANIFESTO: palavras acendem com a rolagem ===== -->
 <section class="band manifesto">
- <div class="nutfield" aria-hidden="true" data-count="7" data-size="130" data-dir="-1" data-front="no"></div>
  <div class="wrap">
   <p class="kick" style="margin-bottom:28px">Quem somos</p>
   <p class="big" data-words>Há três anos selecionamos castanhas inteiras, fechamos cada pacote a vácuo aqui em Ipatinga e entregamos no conforto da sua casa.</p>
@@ -80,7 +86,7 @@
   <div class="hs-track">
    <article class="panel"><img class="bg" src="assets/para-pilha.jpg" alt="" loading="lazy"><em>01</em><h3>Pele saudável</h3><p>A castanha-do-pará é fonte de selênio, um mineral antioxidante. Uma ou duas por dia já fazem parte da rotina.</p></article>
    <article class="panel"><img class="bg" src="assets/caju-pilha.jpg" alt="" loading="lazy"><em>02</em><h3>Coração em dia</h3><p>Gorduras boas no lugar dos ultraprocessados. Um punhado de castanhas é um lanche que sustenta.</p></article>
-   <article class="panel solid"><div class="pk" aria-hidden="true"><img data-nut="caju" data-i="0"><img data-nut="para" data-i="1"><img data-nut="caju" data-i="2"><img data-nut="para" data-i="3"><img data-nut="caju" data-i="1"></div><em>03</em><h3>Pós-treino de respeito</h3><p>Energia e proteína vegetal para recuperar depois da academia, sem açúcar escondido.</p></article>
+   <article class="panel solid"><em>03</em><h3>Pós-treino de respeito</h3><p>Energia e proteína vegetal para recuperar depois da academia, sem açúcar escondido.</p></article>
    <article class="panel"><img class="bg" src="assets/caju-pacote.jpg" alt="" loading="lazy"><em>04</em><h3>Lanche da noite</h3><p>Troque o biscoito por um punhado de castanha de caju. Crocante e sem preparo.</p></article>
    <article class="panel"><img class="bg" src="assets/granola.jpg" alt="" loading="lazy"><em>05</em><h3>Café da manhã</h3><p>Granola low carb zero açúcar com iogurte ou frutas. Rápido para quem sai cedo.</p></article>
    <article class="panel"><img class="bg" src="assets/para-pacote.jpg" alt="" loading="lazy"><em>06</em><h3>Na bolsa, sem guerra</h3><p>Quem tem castanha na bolsa não quer guerra com ninguém. Leve para o trabalho, a escola e a viagem.</p></article>
@@ -91,7 +97,6 @@
 
 <!-- ===== ENTREGA ===== -->
 <section class="band entrega" id="entrega">
- <div class="nutfield" aria-hidden="true" data-count="6" data-size="120" data-dir="1" data-front="no"></div>
  <div class="wrap">
   <div class="grid2">
    <div>
@@ -133,11 +138,10 @@
  </div>
 </section>
 
-<div class="marquee" data-dir="1" aria-hidden="true"><div class="mq-track"><span>Castanha de caju <img class="mqnut" data-nut="caju" data-i="5" alt=""> Castanha-do-pará <img class="mqnut" data-nut="para" data-i="6" alt=""> Granola low carb <img class="mqnut" data-nut="caju" data-i="7" alt=""> Mix tropical nuts <img class="mqnut" data-nut="para" data-i="8" alt=""></span></div></div>
+<div class="marquee" data-dir="1" aria-hidden="true"><div class="mq-track"><span>Castanha de caju <i class="dot" aria-hidden="true">•</i> Castanha-do-pará <i class="dot" aria-hidden="true">•</i> Granola low carb <i class="dot" aria-hidden="true">•</i> </span></div></div>
 
 <!-- ===== EMPRESAS ===== -->
 <section class="band emp grain" id="empresas">
- <div class="nutfield" aria-hidden="true" data-count="7" data-size="130" data-dir="1" data-front="no"></div>
  <div class="wrap">
   <div class="photo" data-rv><img src="assets/para-pilha.jpg" alt="Pacotes de castanha-do-pará empilhados" loading="lazy"><img src="assets/caju-pacote.jpg" alt="Pacote de castanha de caju embalado a vácuo" loading="lazy"></div>
   <div>
@@ -167,7 +171,6 @@
 </main>
 
 <footer>
- <div class="nutfield" aria-hidden="true" data-count="9" data-size="120" data-dir="-1" data-front="no"></div>
  <div class="wrap">
   <div class="ft-cta"><h2>Castanha selecionada,<br><span class="it">direto de Ipatinga.</span></h2>
    <div class="ctas"><a class="btn wh" href="#produtos">Fazer meu pedido</a><a class="btn ghost" id="igBtn" href="#" target="_blank" rel="noopener">Siga @porto_castanhas</a></div></div>
@@ -253,9 +256,9 @@
 
 <script src="js/config.js"></script>
 <script src="js/db.js"></script>
-<script src="js/castanhas.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/frete.js"></script>
 <script src="js/loja.js"></script>
+<script src="js/potinho.js"></script>
 </body>
 </html>

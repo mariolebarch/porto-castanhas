@@ -275,15 +275,13 @@ create policy produtos_fotos_admin on storage.objects for all to authenticated
 insert into public.produtos (id, nome, tag, descricao, img, ordem) values
  ('caju',    'Castanha de caju',             'Mais pedida',  'Inteira, crocante e embalada a vácuo. Para o lanche, a salada ou a receita.', 'assets/caju-pilha.jpg', 1),
  ('para',    'Castanha-do-pará',             'Do Norte',     'Selecionada e embalada a vácuo para manter o sabor e a crocância.',           'assets/para-pilha.jpg', 2),
- ('granola', 'Granola low carb zero açúcar', 'Zero açúcar',  'Granola low carb, sem açúcar, para o café da manhã e o iogurte.',            'assets/granola.jpg',    3),
- ('mix',     'Mix Tropical Nuts',            'Novo',         'Mix de castanhas para levar na bolsa e ter um lanche prático no dia a dia.', null,                   4)
+ ('granola', 'Granola low carb zero açúcar', 'Zero açúcar',  'Granola low carb, sem açúcar, para o café da manhã e o iogurte.',            'assets/granola.jpg',    3)
 on conflict (id) do nothing;
 
 insert into public.variantes (produto_id, gramas, preco) values
  ('caju', 200, 24), ('caju', 500, 48),
  ('para', 200, 30), ('para', 500, 60),
- ('granola', 500, 25),
- ('mix', 250, 16)
+ ('granola', 500, 25)
 on conflict (produto_id, gramas) do nothing;
 
 -- ---------- Depois de criar o usuário do admin ----------

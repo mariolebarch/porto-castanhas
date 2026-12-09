@@ -120,8 +120,7 @@
       const P = [
         ['caju', 'Castanha de caju', 'Mais pedida', 'Inteira, crocante e embalada a vácuo. Para o lanche, a salada ou a receita.', 'assets/caju-pilha.jpg', [[200, 24, 14, 18], [500, 48, 29, 22]]],
         ['para', 'Castanha-do-pará', 'Do Norte', 'Selecionada e embalada a vácuo para manter o sabor e a crocância.', 'assets/para-pilha.jpg', [[200, 30, 18, 15], [500, 60, 37, 12]]],
-        ['granola', 'Granola low carb zero açúcar', 'Zero açúcar', 'Granola low carb, sem açúcar, para o café da manhã e o iogurte.', 'assets/granola.jpg', [[500, 25, 13, 4]]],
-        ['mix', 'Mix Tropical Nuts', 'Novo', 'Mix de castanhas para levar na bolsa e ter um lanche prático no dia a dia.', null, [[250, 16, 9, 20]]]
+        ['granola', 'Granola low carb zero açúcar', 'Zero açúcar', 'Granola low carb, sem açúcar, para o café da manhã e o iogurte.', 'assets/granola.jpg', [[500, 25, 13, 4]]]
       ];
       P.forEach(([id, nome, tag, descricao, img, vs], i) => {
         S.produtos.push({ id, nome, tag, descricao, img, ordem: i + 1, ativo: true, criado_em: new Date().toISOString() });

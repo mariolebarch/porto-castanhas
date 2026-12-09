@@ -13,7 +13,7 @@
   let open = null, lastFocus = null;
 
   /* ---------- animações ---------- */
-  N.scrollFX(); N.nutFields(); N.fillNuts();
+  N.scrollFX();
   // cabeçalho some ao descer e volta ao subir
   let ly = 0; addEventListener('scroll', () => { const y = scrollY; $('#hd').classList.toggle('hide', y > 400 && y > ly + 4 && !open); if (y < ly - 4 || y < 400) $('#hd').classList.remove('hide'); ly = y; }, { passive: true });
   // rota: posiciona as paradas
@@ -24,10 +24,8 @@
   const DB = await window.DB.init();
   if (DB.mode === 'demo') { const b = document.createElement('div'); b.className = 'demo-bar'; b.innerHTML = 'Modo demonstração · <a href="admin.html">abrir painel</a>'; document.body.appendChild(b); }
   let P = [];
-  const nutOf = id => id === 'para' ? 'para' : 'caju';
-  const MIX = [[6, 12, -20, 'caju', 0], [30, 4, 25, 'para', 1], [58, 10, 80, 'caju', 2], [78, 30, -40, 'para', 3], [14, 46, 140, 'para', 0], [40, 40, -100, 'caju', 3], [66, 56, 30, 'caju', 1], [4, 72, 60, 'caju', 2], [32, 70, -30, 'para', 2], [84, 70, 110, 'caju', 0]];
-  const picOf = p => p.img ? `<img src="${esc(p.img)}" alt="${esc(p.nome)}" loading="lazy">` : `<div class="pktile">${MIX.map(([x, y, r, t, i]) => `<img data-nut="${t}" data-i="${i}" style="left:${x}%;top:${y}%;rotate:${r}deg" alt="">`).join('')}</div>`;
-  const thumbOf = p => p.img ? `<img src="${esc(p.img)}" alt="">` : `<img data-nut="caju" data-i="1" alt="" style="object-fit:contain;padding:6px">`;
+  const picOf = p => p.img ? `<img src="${esc(p.img)}" alt="${esc(p.nome)}" loading="lazy">` : `<div class="pktile"><span>${esc(p.nome)}</span></div>`;
+  const thumbOf = p => p.img ? `<img src="${esc(p.img)}" alt="">` : `<span class="th-empty"></span>`;
   const findV = vid => { for (const p of P) { const v = p.variantes.find(x => x.id === vid); if (v) return { p, v }; } return null; };
 
   let cart = store.get('pc-cart2', []);
@@ -62,17 +60,11 @@
   }
   const grid = $('#grid');
   function renderGrid() {
-    grid.innerHTML = P.map(card).join('') || '<p class="note">Nenhum produto disponível no momento.</p>'; N.fillNuts(grid);
+    grid.innerHTML = P.map(card).join('') || '<p class="note">Nenhum produto disponível no momento.</p>';
     grid.querySelectorAll('[data-rv]').forEach((el, i) => { el.style.setProperty('--d', i % 2); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in'))); });
     bindTilt();
   }
-  function bindTilt() {
-    if (N.RM || !matchMedia('(hover:hover)').matches) return;
-    grid.querySelectorAll('[data-tilt]').forEach(el => {
-      el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg'); el.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg'); el.style.setProperty('--mx', ((x + .5) * 100) + '%'); el.style.setProperty('--my', ((y + .5) * 100) + '%'); });
-      el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
-    });
-  }
+  function bindTilt() {}
   grid.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return; const id = b.dataset.id, a = b.dataset.act, p = P.find(x => x.id === id);
     const v = p.variantes[sel[id]];
@@ -86,14 +78,14 @@
       const q = Math.min(qty[id], livre); const it = cart.find(i => i.vid === v.id);
       if (it) it.q += q; else cart.push({ vid: v.id, q });
       const lim = q < qty[id]; qty[id] = 1;
-      N.nutSrc(nutOf(id), 1).then(src => N.flyTo(b, $('#openCart'), src)).then(() => { const c = $('#count'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); });
+      N.flyTo(b, $('#openCart'), p.img || 'assets/favicon.png').then(() => { const c = $('#count'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); });
       saveCart(); toast(`${p.nome} ${kgl(v.gramas)} no carrinho${lim ? ' (limite do estoque)' : ''}`);
     }
     const art = b.closest('.card'); const idx = [...grid.children].indexOf(art);
-    art.outerHTML = card(p); const nc = grid.children[idx]; nc.classList.add('in'); bindTiltOne(nc); N.fillNuts(nc);
+    art.outerHTML = card(p); const nc = grid.children[idx]; nc.classList.add('in'); bindTiltOne(nc);
     const again = nc.querySelector(`[data-act="${a}"]${a === 'w' ? `[data-k="${b.dataset.k}"]` : ''}`); if (again) again.focus();
   });
-  function bindTiltOne(card) { const el = card.querySelector('[data-tilt]'); if (!el || N.RM || !matchMedia('(hover:hover)').matches) return; el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg'); el.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg'); el.style.setProperty('--mx', ((x + .5) * 100) + '%'); el.style.setProperty('--my', ((y + .5) * 100) + '%'); }); el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); }); }
+  function bindTiltOne() {}
 
   /* ---------- carrinho e frete ---------- */
   const line = i => { const f = findV(i.vid); return { ...f, t: f.v.preco * i.q }; };
@@ -106,9 +98,8 @@
   function renderCart() {
     $('#count').textContent = cart.reduce((s, i) => s + i.q, 0);
     const items = $('#items');
-    if (!cart.length) { items.innerHTML = `<div class="empty"><img data-nut="caju" data-i="2" alt="" width="110" style="transform:rotate(-18deg)"><p>Seu carrinho está vazio.</p><a class="btn out" href="#produtos" data-close>Ver produtos</a></div>`; }
+    if (!cart.length) { items.innerHTML = `<div class="empty"><p>Seu carrinho está vazio.</p><a class="btn out" href="#produtos" data-close>Ver produtos</a></div>`; }
     else items.innerHTML = cart.map((i, k) => { const { p, v, t } = line(i); return `<div class="ci"><div class="th">${thumbOf(p)}</div><div><b>${esc(p.nome)}</b><small>${kgl(v.gramas)} · ${brl(v.preco)} cada</small></div><div class="r"><strong>${brl(t)}</strong><div class="step"><button data-c="-" data-k="${k}" aria-label="Diminuir">−</button><span>${i.q}</span><button data-c="+" data-k="${k}" aria-label="Aumentar">+</button></div><button class="rm" data-c="x" data-k="${k}">Remover</button></div></div>`; }).join('');
-    N.fillNuts(items);
     if (document.activeElement !== $('#cCep')) $('#cCep').value = fmtCep(addr ? addr.cep : '');
     const st = subtotal(), f = frete(addr), ok = f && !f.erro;
     $('#tot').innerHTML = `<div><span>Subtotal</span><span>${brl(st)}</span></div><div><span>Frete${ok ? ` · ${esc(f.reg)}, ${f.prazo}` : ''}</span><span>${fVal(f)}</span></div>${f && (f.erro || f.motivo) ? `<p class="note">${esc(f.erro || f.motivo)}</p>` : ''}<div class="g"><span>Total${ok && f.confirmar ? ' + frete' : ''}</span><span>${brl(st + fNum(f))}</span></div>`;
@@ -195,7 +186,7 @@
 
   /* ---------- cotação para empresas ---------- */
   const qForm = $('#qForm');
-  const ATAC = ['Castanha de caju', 'Castanha-do-pará', 'Granola low carb zero açúcar', 'Mix Tropical Nuts'];
+  const ATAC = ['Castanha de caju', 'Castanha-do-pará', 'Granola low carb zero açúcar'];
   $('#qProd').innerHTML = ATAC.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
   document.addEventListener('click', e => { const b = e.target.closest('[data-quote]'); if (!b) return; qForm.prod.value = b.dataset.quote; qForm.hidden = false; $('#qDone').hidden = true; show($('#mQuote')); });
   qForm.addEventListener('submit', e => {

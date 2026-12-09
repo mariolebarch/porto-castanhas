@@ -31,7 +31,6 @@ Depois acesse `http://localhost:5173` (loja) e `http://localhost:5173/admin.html
 
 ## Animações
 
-- Castanhas de caju e castanhas-do-pará realistas, geradas em código (`js/castanhas.js`), com relevo, textura e luz. Cada uma sai um pouco diferente.
 - Elas passam devagar pelo topo e por várias seções, em profundidades diferentes, e sempre ficam atrás do texto. O mouse afasta as castanhas, um toque espalha as que estão perto, e a rolagem faz elas girarem e acelerarem.
 - Também há: texto que acende com a rolagem, faixa horizontal "Por que castanha?", rota do mototáxi que anda com a rolagem, letreiro e uma castanha que voa até o carrinho.
 - Quem tem a opção de reduzir movimento ligada no aparelho vê tudo parado.
@@ -92,7 +91,6 @@ Cada envio novo ao GitHub atualiza o site sozinho.
 
 1. **Testar o banco no Supabase.** O `schema.sql` ainda não foi rodado num projeto real. Os testes foram feitos no modo demonstração, que segue as mesmas regras.
 2. **Custo por pacote.** Cadastrar o custo real de cada peso no painel. Os custos da demonstração são inventados.
-3. **Mix Tropical Nuts (250 g, R$ 16).** Entrou pela tabela de preços dos stories, mas ainda não tem foto: a vitrine mostra uma composição de castanhas. Cadastre a foto pelo painel.
 4. **Drageados.** Ficaram de fora porque não têm preço na tabela.
 5. **Frete dos Correios.** Os valores são estimados. Dá para recalibrar com cotações reais ou integrar o Melhor Envio (precisa de servidor).
 6. **Pagamento.** Continua manual (Pix ou link de cartão pelo WhatsApp). O próximo passo seria integrar o Mercado Pago ou o Asaas.
