@@ -40,7 +40,7 @@
       qty[p.id] ||= 1;
     });
     cart = cart.filter(i => findV(i.vid)).map(i => ({ ...i, q: Math.min(i.q, Math.max(0, findV(i.vid).v.estoque)) })).filter(i => i.q > 0);
-    const caju = P.find(p => p.id === 'caju'); const c5 = caju && caju.variantes.find(v => v.gramas === 500); if (c5) $('#heroPrice').textContent = brl(c5.preco).replace(',00', '');
+    const menor = (id, el) => { const p = P.find(x => x.id === id); const e = $(el); if (p && e && p.variantes.length) e.textContent = brl(Math.min(...p.variantes.map(v => v.preco))).replace(',00', ''); }; menor('caju', '#heroPrice'); menor('para', '#heroPrice2');
     renderGrid(); saveCart();
   }
 
@@ -49,14 +49,14 @@
   function card(p) {
     const v = p.variantes[sel[p.id]]; if (!v) return '';
     const esg = v.estoque <= 0, low = !esg && v.estoque <= LOW;
-    return `<article class="card" data-rv><div class="card-in" data-tilt>
-      <div class="pic">${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}${esg ? '<span class="tag esg">Esgotado</span>' : low ? `<span class="tag low">Últimas ${v.estoque}</span>` : ''}${picOf(p)}</div>
-      <div class="bd"><h3>${esc(p.nome)}</h3><p>${esc(p.descricao || '')}</p>
-       <div class="chips" role="group" aria-label="Peso">${p.variantes.map((o, k) => `<button class="chip ${k === sel[p.id] ? 'on' : ''}" data-act="w" data-id="${p.id}" data-k="${k}" aria-pressed="${k === sel[p.id]}" ${o.estoque <= 0 ? 'title="Esgotado"' : ''}>${kgl(o.gramas)}</button>`).join('')}</div>
-       <div class="buy"><div class="price">${priceHTML(v.preco)}<small>${brl(v.preco / v.gramas * 1000)} por kg</small></div>
-        <div class="step"><button data-act="q-" data-id="${p.id}" aria-label="Diminuir">−</button><span>${qty[p.id]}</span><button data-act="q+" data-id="${p.id}" aria-label="Aumentar">+</button></div></div>
-       <button class="btn add" data-act="add" data-id="${p.id}" ${esg ? 'disabled' : ''}>${esg ? 'Esgotado' : 'Adicionar ao carrinho'}</button>
-      </div></div></article>`;
+    return `<article class="card pc" data-rv>
+      <div class="pc-pic">${picOf(p)}${esg ? '<span class="pc-tag">Esgotado</span>' : low ? `<span class="pc-tag">Últimas ${v.estoque}</span>` : ''}</div>
+      <h3>${esc(p.nome)}</h3>
+      <div class="pc-row"><div class="pc-chips" role="group" aria-label="Peso de ${esc(p.nome)}">${p.variantes.map((o, k) => `<button type="button" class="pc-chip" data-act="w" data-id="${p.id}" data-k="${k}" aria-pressed="${k === sel[p.id]}">${kgl(o.gramas)}</button>`).join('')}</div>
+       <p class="pc-price">${brl(v.preco)}<small>${brl(v.preco / v.gramas * 1000)} o kg</small></p></div>
+      <div class="pc-row"><div class="step"><button type="button" data-act="q-" data-id="${p.id}" aria-label="Diminuir quantidade">−</button><span>${qty[p.id]}</span><button type="button" data-act="q+" data-id="${p.id}" aria-label="Aumentar quantidade">+</button></div>
+       <button type="button" class="pc-add" data-act="add" data-id="${p.id}" ${esg ? 'disabled' : ''}>${esg ? 'Esgotado' : 'Pôr no carrinho'} <span aria-hidden="true">→</span></button></div>
+    </article>`;
   }
   const grid = $('#grid');
   function renderGrid() {

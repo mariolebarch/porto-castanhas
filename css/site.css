@@ -327,3 +327,50 @@ pre.ord { white-space: pre-wrap; background: var(--sand); border-radius: 14px; p
 @keyframes rolar { 50% { translate: 0 6px; } }
 @media (max-width: 760px) { .potinho { height: 280vh; } }
 @media (prefers-reduced-motion: reduce) { .potinho { height: 100svh; } .potinho .cta { opacity: 1; translate: 0 0; pointer-events: auto; } .potinho .rolar { display: none; } }
+
+/* ---------- topo: os dois montinhos lado a lado (dez/2026) ---------- */
+@media (min-width: 981px) { .hero .wrap { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); } }
+.hero-pair { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; justify-self: end; width: min(100%, 600px); padding: 30px 0 50px; }
+.hero-pair .hero-card { width: auto; justify-self: stretch; margin: 0; }
+.hero-pair .hero-card img { aspect-ratio: 4/5; height: auto; max-height: none; }
+.hero-pair .hc-a { transform: rotate(-4deg); z-index: 1; }
+.hero-pair .hc-b { transform: rotate(4deg) translateY(40px); z-index: 2; animation-delay: .45s; }
+.hero-pair .hero-card p { font-size: 14px; }
+.hero-pair .hero-card b { font-size: 22px; }
+/* ---------- vitrine: os três produtos lado a lado, no estilo novo ---------- */
+.card.pc, .card.pc:nth-child(n) { grid-column: span 4; perspective: none; }
+.pc { display: flex; flex-direction: column; gap: 16px; background: var(--sand); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 8px 24px; transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.pc:hover { transform: translateY(-2px); box-shadow: 0 24px 50px -24px rgb(60 20 15/.3); }
+.pc-pic { position: relative; height: 250px; border-radius: calc(var(--r) - 8px); overflow: hidden; background: var(--cream); margin-bottom: 20px; }
+.pc-pic img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+.pc:hover .pc-pic img { transform: scale(1.03); }
+.pc-pic .pktile { border-radius: inherit; }
+.pc-tag { position: absolute; top: 16px; left: 16px; z-index: 1; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; }
+.pc h3 { font: 600 18px/1.25 Montserrat, sans-serif; text-transform: none; letter-spacing: 0; margin: 0; padding: 0 16px; color: var(--ink); }
+.pc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; flex-wrap: wrap; }
+.pc-chips { display: flex; gap: 8px; }
+.pc-chip { min-height: 44px; min-width: 68px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: 500 15px Montserrat, sans-serif; cursor: pointer; transition: border-color .2s, background .2s; }
+.pc-chip:hover { border-color: var(--ink); }
+.pc-chip[aria-pressed="true"] { border: 2px solid var(--ink); background: var(--cream); }
+.pc-price { font: 500 28px/1 Montserrat, sans-serif; letter-spacing: -.02em; text-align: right; color: var(--ink); white-space: nowrap; }
+.pc-price small { display: block; font-size: 12px; color: var(--mut); margin-top: 6px; letter-spacing: 0; }
+.pc .step { border-radius: 10px; border-width: 1px; background: transparent; }
+.pc .step button { color: var(--ink); border-radius: 8px; }
+.pc-add { border: 0; background: none; padding: 10px 0; font: 600 15px Montserrat, sans-serif; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 6px; text-decoration-thickness: 2px; transition: text-decoration-color .25s; }
+.pc-add:hover { text-decoration-color: var(--red); color: var(--red); }
+.pc-add span { display: inline-block; text-decoration: none; transition: transform .25s var(--ease); }
+.pc-add:hover span { transform: translateX(3px); }
+.pc-add[disabled] { color: var(--mut); cursor: not-allowed; text-decoration: none; }
+@media (max-width: 980px) {
+  .card, .card:nth-child(n), .card.pc, .card.pc:nth-child(n) { grid-column: span 12; }
+  .pc-pic { height: 220px; }
+  .hero-pair { justify-self: center; margin-top: 10px; }
+}
+@media (max-width: 760px) {
+  .hero-pair .hero-card { display: block; padding: 6px 6px 12px; border-radius: 16px; }
+  .hero-pair .hero-card img { border-radius: 11px; }
+  .hero-pair .hero-card p { font-size: 12px; flex-direction: column; gap: 2px; padding: 8px 4px 0; }
+  .hero-pair .hero-card b { font-size: 18px; }
+  .hero-pair .badge { width: 72px; height: 72px; top: -24px; left: -14px; }
+}
+@media (max-width: 760px) { .hero-pair { width: 100%; gap: 16px; padding: 20px 6px 40px; } .hero-pair .hc-b { transform: rotate(4deg) translateY(24px); } }
