@@ -232,7 +232,7 @@
   function exportCSV(list) {
     const rows = [['Data', 'Canal', 'Cliente', 'Pagamento', 'Produto', 'Peso (g)', 'Qtd', 'Preço unit.', 'Custo unit.', 'Total item', 'Lucro item', 'Frete da venda', 'Obs.']];
     list.forEach(v => v.itens.forEach((i, k) => rows.push([dBR(v.data), CANAIS[v.canal] || v.canal, v.cliente || '', v.pagamento || '', i.produto, i.gramas, i.qtd, i.preco_unit, i.custo_unit, i.qtd * i.preco_unit, i.qtd * (i.preco_unit - i.custo_unit), k ? '' : v.frete, k ? '' : (v.obs || '')])));
-    const csv = '﻿' + rows.map(r => r.map(c => { const s = typeof c === 'number' ? String(c).replace('.', ',') : String(c); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\n');
+    const csv = '﻿' + rows.map(r => r.map(c => { let s = typeof c === 'number' ? String(c).replace('.', ',') : String(c); if (typeof c !== 'number' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `vendas-${P.de}-a-${P.ate}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 

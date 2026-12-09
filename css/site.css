@@ -376,3 +376,22 @@ pre.ord { white-space: pre-wrap; background: var(--sand); border-radius: 14px; p
 @media (max-width: 760px) { .hero-pair { width: 100%; gap: 16px; padding: 20px 6px 40px; } .hero-pair .hc-b { transform: rotate(4deg) translateY(24px); } }
 /* topo: os dois cartões um pouco maiores no computador (avançam no espaço entre as colunas) */
 @media (min-width: 981px) { .hero-pair { width: calc(100% + 64px); margin-left: -64px; } .hero-pair .badge { left: -24px; top: -44px; } }
+
+/* ---------- página de privacidade ---------- */
+.legal-hd { background: var(--red); padding: 18px 0; }
+.legal-hd .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.legal-back { color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; }
+.legal-back:hover { text-decoration: underline; }
+.legal { padding: clamp(50px, 8vw, 100px) 0; }
+.legal .wrap { max-width: 760px; }
+.legal h1 { font-size: clamp(40px, 6vw, 72px); margin: 16px 0 8px; }
+.legal h2 { font-size: clamp(22px, 2.6vw, 30px); margin: 44px 0 12px; }
+.legal p, .legal li { color: var(--ink); font-size: 16px; line-height: 1.7; }
+.legal ul { padding-left: 20px; display: grid; gap: 8px; }
+.legal a { color: var(--red); font-weight: 600; }
+.legal-date { color: var(--mut); font-size: 14px; margin-bottom: 28px; }
+.legal-ft { padding: 28px 0; background: var(--red-d); }
+.legal-ft .fine, .legal-ft a { color: #F6DCD6; }
+/* aviso de privacidade no checkout */
+.privnote { font-size: 13px; color: var(--mut); margin: 0; }
+.privnote a { color: var(--red); font-weight: 600; }

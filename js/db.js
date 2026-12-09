@@ -6,7 +6,7 @@
    ===================================================================== */
 (function () {
   const CFG = window.PC_CONFIG || {};
-  const SB_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+  const SB_CDN = 'js/vendor/supabase-js-2.120.0.js'; // cópia fixa, conferida pelo checksum do npm (sha512)
   const hoje = () => isoDate(new Date());
   function isoDate(d) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
   const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'produto';

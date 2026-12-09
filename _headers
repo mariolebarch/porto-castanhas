@@ -1,0 +1,13 @@
+# Porto Castanhas · cabeçalhos de segurança (Cloudflare Workers, static assets)
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://zdlwajzmrqsbnxixxkvp.supabase.co; connect-src 'self' https://zdlwajzmrqsbnxixxkvp.supabase.co wss://zdlwajzmrqsbnxixxkvp.supabase.co https://viacep.com.br https://brasilapi.com.br https://cep.awesomeapi.com.br; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000
+  Cross-Origin-Opener-Policy: same-origin
+
+/admin*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow

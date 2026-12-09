@@ -145,6 +145,17 @@ begin
   if jsonb_typeof(p_itens) <> 'array' or jsonb_array_length(p_itens) = 0 or jsonb_array_length(p_itens) > 30 then
     raise exception 'Carrinho inválido';
   end if;
+  -- proteção contra pedidos falsos: dados do cliente pequenos e com nome e WhatsApp
+  if p_cliente is null or jsonb_typeof(p_cliente) <> 'object' or length(p_cliente::text) > 3000
+     or length(coalesce(p_cliente->>'nome', '')) < 2 or length(regexp_replace(coalesce(p_cliente->>'tel', ''), '\D', '', 'g')) < 10 then
+    raise exception 'Dados do cliente inválidos';
+  end if;
+  -- no máximo 40 pedidos em 10 minutos na loja toda, e 5 do mesmo WhatsApp
+  if (select count(*) from pedidos where criado_em > now() - interval '10 minutes') >= 40
+     or (select count(*) from pedidos where criado_em > now() - interval '10 minutes'
+           and regexp_replace(coalesce(cliente->>'tel', ''), '\D', '', 'g') = regexp_replace(p_cliente->>'tel', '\D', '', 'g')) >= 5 then
+    raise exception 'Muitos pedidos em pouco tempo. Tente de novo em alguns minutos ou chame no WhatsApp.';
+  end if;
   for it in select * from jsonb_array_elements(p_itens) loop
     q := (it->>'qtd')::int;
     if q is null or q < 1 or q > 99 then raise exception 'Quantidade inválida'; end if;
