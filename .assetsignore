@@ -5,3 +5,6 @@ LEIA-ME.md
 wrangler.jsonc
 .gitignore
 .assetsignore
+.agents
+skills-lock.json
+DESIGN.md
