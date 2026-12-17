@@ -62,9 +62,7 @@
   function renderGrid() {
     grid.innerHTML = P.map(card).join('') || '<p class="note">Nenhum produto disponível no momento.</p>';
     grid.querySelectorAll('[data-rv]').forEach((el, i) => { el.style.setProperty('--d', i % 2); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in'))); });
-    bindTilt();
   }
-  function bindTilt() {}
   grid.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return; const id = b.dataset.id, a = b.dataset.act, p = P.find(x => x.id === id);
     const v = p.variantes[sel[id]];
@@ -82,10 +80,9 @@
       saveCart(); toast(`${p.nome} ${kgl(v.gramas)} no carrinho${lim ? ' (limite do estoque)' : ''}`);
     }
     const art = b.closest('.card'); const idx = [...grid.children].indexOf(art);
-    art.outerHTML = card(p); const nc = grid.children[idx]; nc.classList.add('in'); bindTiltOne(nc);
+    art.outerHTML = card(p); const nc = grid.children[idx]; nc.classList.add('in');
     const again = nc.querySelector(`[data-act="${a}"]${a === 'w' ? `[data-k="${b.dataset.k}"]` : ''}`); if (again) again.focus();
   });
-  function bindTiltOne() {}
 
   /* ---------- carrinho e frete ---------- */
   const line = i => { const f = findV(i.vid); return { ...f, t: f.v.preco * i.q }; };
@@ -220,7 +217,7 @@
 
   /* ---------- links ---------- */
   const wa = waLink('Olá! Quero fazer um pedido na Porto Castanhas.');
-  $('#ftWa').href = wa; $('#faqWa').href = wa; $('#ftCat').href = CFG.catalogo; $('#ftIg').href = CFG.instagram; $('#igBtn').href = CFG.instagram;
+  $('#faqWa').href = wa; $('#igBtn').href = CFG.instagram;
   if (addr && addr.cep) $('#fCep').value = fmtCep(addr.cep);
   if (!cart.length) $('#fPeso').value = '500';
 

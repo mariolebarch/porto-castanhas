@@ -172,12 +172,36 @@
  <div class="wrap">
   <div class="ft-cta"><h2>Castanha selecionada,<br><span class="it">direto de Ipatinga.</span></h2>
    <div class="ctas"><a class="btn wh" href="#produtos">Fazer meu pedido</a><a class="btn ghost" id="igBtn" href="#" target="_blank" rel="noopener">Siga @porto_castanhas</a></div></div>
-  <div class="ft">
-   <a href="#inicio" aria-label="Porto Castanhas, início"><img src="assets/logo-branca.png" alt="Porto Castanhas" width="165" height="54"></a>
-   <div style="display:grid;gap:6px">
-    <p><a id="ftWa" href="#" target="_blank" rel="noopener">WhatsApp (31) 98291-7047</a> · <a id="ftCat" href="#" target="_blank" rel="noopener">Catálogo</a> · <a id="ftIg" href="#" target="_blank" rel="noopener">Instagram</a></p>
-    <p class="fine">Rua Serra do Mar, 615 · Jardim Panorama · Ipatinga-MG · CEP 35164-238. Fretes dos Correios são estimados e confirmados junto com o pedido. <a href="privacidade.html">Política de Privacidade</a>.</p>
+  <div class="ftg">
+   <div class="ftg-brand">
+    <a href="index.html#inicio" aria-label="Porto Castanhas, início"><img src="assets/logo-branca.png" alt="Porto Castanhas" width="165" height="54"></a>
+    <p>Castanhas selecionadas e embaladas a vácuo. Entrega por mototáxi em Ipatinga e região, e envio pelos Correios para todo o Brasil.</p>
    </div>
+   <nav class="ftg-col" aria-label="Loja">
+    <h3>Loja</h3>
+    <a href="index.html#produtos">Produtos</a>
+    <a href="index.html#entrega">Entrega e frete</a>
+    <a href="index.html#empresas">Para empresas</a>
+    <a href="index.html#duvidas">Dúvidas frequentes</a>
+   </nav>
+   <div class="ftg-col">
+    <h3>Atendimento</h3>
+    <a class="js-wa" href="#" target="_blank" rel="noopener">WhatsApp (31) 98291-7047</a>
+    <a class="js-cat" href="#" target="_blank" rel="noopener">Catálogo no WhatsApp</a>
+    <a class="js-ig" href="#" target="_blank" rel="noopener">Instagram @porto_castanhas</a>
+    <p>Rua Serra do Mar<br>Jardim Panorama · Ipatinga-MG</p>
+   </div>
+   <nav class="ftg-col" aria-label="Políticas">
+    <h3>Políticas</h3>
+    <a href="termos.html">Termos de Uso</a>
+    <a href="termos.html#trocas">Trocas e devoluções</a>
+    <a href="termos.html#entregas">Política de entrega</a>
+    <a href="privacidade.html">Política de Privacidade</a>
+   </nav>
+  </div>
+  <div class="ftg-bar">
+   <p>© <span class="js-ano">2026</span> Porto Castanhas · Ipatinga-MG</p>
+   <p>Pagamento por Pix ou cartão de crédito · Pedido confirmado pelo WhatsApp</p>
   </div>
  </div>
 </footer>
@@ -220,7 +244,7 @@
   </div>
   <label>Observações<textarea name="obs" rows="2"></textarea></label>
   <p class="err" id="ckErr" aria-live="assertive"></p>
-  <p class="privnote">Usamos seus dados só para entregar e cobrar este pedido. Veja a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+  <p class="privnote">Ao confirmar, você aceita os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a>. Usamos seus dados só para entregar e cobrar este pedido (<a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>).</p>
   <button class="btn" type="submit" id="ckBtn">Confirmar pedido</button>
  </form>
  <div class="mb" id="ckDone" hidden>
@@ -258,6 +282,7 @@
 <script src="js/db.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/frete.js"></script>
+<script src="js/rodape.js"></script>
 <script src="js/loja.js"></script>
 </body>
 </html>

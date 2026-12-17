@@ -32,10 +32,6 @@
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
     document.querySelectorAll('[data-rv]').forEach(el => RM ? el.classList.add('in') : io.observe(el));
 
-    // castanhas flutuantes (parallax + giro)
-    const fl = [...document.querySelectorAll('.floaters img')];
-    fl.forEach(el => { el.alt = ''; el.setAttribute('aria-hidden', 'true'); });
-
     // texto que acende palavra por palavra
     const words = [...document.querySelectorAll('[data-words]')].map(el => {
       const ws = el.textContent.trim().split(/\s+/); el.innerHTML = ws.map(w => `<span>${w}</span> `).join(''); return { el, sp: [...el.children] };
@@ -57,11 +53,6 @@
     function frame() {
       ticking = false;
       const y = scrollY, H = vh(); vel = vel * 0.8 + (y - lastY) * 0.2; lastY = y;
-      if (!RM) fl.forEach(el => {
-        const r = el.parentElement.getBoundingClientRect(); const c = (r.top + r.height / 2 - H / 2);
-        const sp = +el.dataset.speed || .15, rot = +el.dataset.rot || 12;
-        el.style.setProperty('--py', (-c * sp).toFixed(1) + 'px'); el.style.setProperty('--pr', (c * rot / 400).toFixed(1) + 'deg');
-      });
       words.forEach(({ el, sp }) => {
         const r = el.getBoundingClientRect(); const p = clamp((H * 0.82 - r.top) / (r.height + H * 0.35), 0, 1);
         const k = RM ? sp.length : Math.round(p * sp.length); sp.forEach((s, i) => s.classList.toggle('on', i < k));
