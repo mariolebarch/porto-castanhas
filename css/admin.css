@@ -57,15 +57,11 @@ label { display: grid; gap: 6px; font-size: 13px; font-weight: 500; color: var(-
 /* estrutura */
 .app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100dvh; }
 .side { background: var(--side); color: #fff; padding: 20px 12px; display: flex; flex-direction: column; gap: 22px; position: sticky; top: 0; height: 100dvh; }
-/* marca: cartão vermelho com a logo, duas castanhas espiando no canto */
-.logo { position: relative; display: grid; gap: 8px; padding: 14px 14px 12px; border-radius: 10px; overflow: hidden; text-decoration: none; background: radial-gradient(120% 90% at 0% 0%, #C21D21 0%, var(--brand) 45%, #7E1013 100%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 6px 18px -8px rgb(0 0 0 / .6); transition: transform .2s; }
-.logo:hover { transform: translateY(-1px); }
-.logo > img:first-child { position: relative; z-index: 1; height: 42px; width: auto; max-width: 100%; object-fit: contain; object-position: left; filter: drop-shadow(0 2px 6px rgb(0 0 0 / .25)); }
-.logo span { position: relative; z-index: 1; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgb(255 255 255 / .72); }
-.logo .nut { position: absolute; width: 54px; height: auto; opacity: .95; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .35)); pointer-events: none; transition: transform .4s cubic-bezier(.2,.8,.2,1); }
-.logo .n1 { right: -10px; bottom: -12px; width: 58px; transform: rotate(-28deg); }
-.logo .n2 { right: 34px; bottom: -18px; width: 44px; transform: rotate(18deg); }
-.logo:hover .n1 { transform: rotate(-18deg) translateY(-3px); } .logo:hover .n2 { transform: rotate(8deg) translateY(-2px); }
+/* marca: logo em vetor direto no menu, com um fio vermelho da marca */
+.logo { display: grid; gap: 10px; padding: 8px 10px 18px; text-decoration: none; border-bottom: 1px solid var(--side-2); }
+.logo img { height: 46px; width: auto; max-width: 100%; justify-self: start; }
+.logo span { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--side-ink); }
+.logo span::before { content: ""; width: 18px; height: 2px; border-radius: 2px; background: var(--brand); }
 .mlogo { display: none; }
 #nav { display: grid; gap: 2px; }
 #nav a { display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: var(--r-sm); text-decoration: none; font-weight: 500; font-size: 13.5px; color: var(--side-ink); position: relative; transition: background .15s, color .15s; }
