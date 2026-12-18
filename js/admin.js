@@ -42,11 +42,12 @@
   function calcPeriod() {
     const t = new Date(); t.setHours(12); const k = P.key; let a = new Date(t), b = new Date(t);
     if (k === 'hoje') { }
+    else if (k === 'ontem') { a.setDate(a.getDate() - 1); b = new Date(a); }
     else if (k === '7' || k === '30' || k === '90') a.setDate(a.getDate() - (+k - 1));
     else if (k === 'mes') a = new Date(t.getFullYear(), t.getMonth(), 1, 12);
     else if (k === 'mesant') { a = new Date(t.getFullYear(), t.getMonth() - 1, 1, 12); b = new Date(t.getFullYear(), t.getMonth(), 0, 12); }
     else if (k === 'ano') a = new Date(t.getFullYear(), 0, 1, 12);
-    if (k === 'custom') { P.de = $('#pDe').value || iso(a); P.ate = $('#pAte').value || iso(b); }
+    if (k === 'custom') { P.de = P.cDe || iso(a); P.ate = P.cAte || iso(b); }
     else { P.de = iso(a); P.ate = iso(b); }
     if (P.de > P.ate) [P.de, P.ate] = [P.ate, P.de];
   }
@@ -56,8 +57,84 @@
     return [iso(pa), iso(pb)];
   }
   const periodLabel = () => P.de === P.ate ? dBR(P.de) : `${dBR(P.de)} a ${dBR(P.ate)}`;
-  $('#pSel').addEventListener('change', e => { P.key = e.target.value; $('#pCustom').hidden = P.key !== 'custom'; if (P.key === 'custom') { $('#pDe').value ||= P.de; $('#pAte').value ||= P.ate; } calcPeriod(); render(); });
-  ['#pDe', '#pAte'].forEach(s => $(s).addEventListener('change', () => { calcPeriod(); render(); }));
+  /* seletor de período: atalhos + calendário de dois meses */
+  const PRESETS = [['hoje', 'Hoje'], ['ontem', 'Ontem'], ['7', 'Últimos 7 dias'], ['30', 'Últimos 30 dias'], ['mes', 'Este mês'], ['mesant', 'Mês passado'], ['90', 'Últimos 90 dias'], ['ano', 'Este ano'], ['custom', 'Personalizado']];
+  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const dCurto = d => { const [y, m, dd] = d.split('-'); return `${dd} ${MESES[+m - 1].slice(0, 3)}${y !== String(new Date().getFullYear()) ? ' ' + y : ''}`; };
+  const nDias = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5) + 1;
+  function pLabel() {
+    $('#pName').textContent = (PRESETS.find(p => p[0] === P.key) || [, 'Período'])[1];
+    $('#pRange').textContent = P.de === P.ate ? dCurto(P.de) : `${dCurto(P.de)} – ${dCurto(P.ate)}`;
+  }
+  const DP = { key: 'mes', de: '', ate: '', hover: '', view: null, pick: 0 };
+  function dpOpen() {
+    Object.assign(DP, { key: P.key, de: P.de, ate: P.ate, hover: '', pick: 0 });
+    const e = new Date(P.ate + 'T12:00'); DP.view = new Date(e.getFullYear(), e.getMonth() - (dpNarrow() ? 0 : 1), 1, 12);
+    dpRender(); $('#dp').hidden = false; $('#pBtn').setAttribute('aria-expanded', 'true');
+    ($('#dp .dp-pre .on') || $('#dp .dp-pre button')).focus();
+  }
+  function dpClose(focus) { $('#dp').hidden = true; $('#pBtn').setAttribute('aria-expanded', 'false'); if (focus) $('#pBtn').focus(); }
+  function dpPreset(k) { // calcula as datas de um atalho sem mexer no período da tela
+    const s = { ...P }; P.key = k; if (k !== 'custom') calcPeriod(); const r = [P.de, P.ate]; Object.assign(P, s); return r;
+  }
+  function dpMonth(base, st = DP) {
+    const y = base.getFullYear(), m = base.getMonth(), first = new Date(y, m, 1, 12), hoje = iso(new Date());
+    const lead = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+    const end = st.pick === 1 && st.hover ? st.hover : st.ate; let [a, b] = [st.de, end]; if (a > b) [a, b] = [b, a];
+    let cells = '<span></span>'.repeat(lead);
+    for (let d = 1; d <= days; d++) {
+      const k = iso(new Date(y, m, d, 12)), fut = k > hoje;
+      const cls = [k === a && 'ini', k === b && 'fim', k > a && k < b && 'mid', k === hoje && 'hj', st.pick === 1 && 'pv'].filter(Boolean).join(' ');
+      cells += `<button type="button" data-d="${k}" class="${cls}" ${fut ? 'disabled' : ''} aria-label="${d} de ${MESES[m]} de ${y}" aria-pressed="${k >= a && k <= b}">${d}</button>`;
+    }
+    return `<div class="dp-m"><p class="dp-mt">${MESES[m]} <span>${y}</span></p><div class="dp-w">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(w => `<span>${w}</span>`).join('')}</div><div class="dp-g">${cells}</div></div>`;
+  }
+  function miniCal(host, st, onChange) { // calendário de um mês com intervalo, para formulários
+    const draw = () => {
+      const v = st.view, hoje = new Date(), nextOk = v.getFullYear() < hoje.getFullYear() || (v.getFullYear() === hoje.getFullYear() && v.getMonth() < hoje.getMonth());
+      host.innerHTML = `<div class="mc"><div class="mc-h"><button type="button" class="dp-arr" data-nav="-1" aria-label="Mês anterior"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="dp-arr" data-nav="1" aria-label="Próximo mês" ${nextOk ? '' : 'disabled'}><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>${dpMonth(v, st)}
+       <div class="dp-sel"><span class="dp-box"><small>De</small><b>${dBR(st.de)}</b></span><span class="dp-arrow">→</span><span class="dp-box ${st.pick === 1 ? 'wait' : ''}"><small>Até</small><b>${st.pick === 1 ? 'escolha o fim' : dBR(st.ate)}</b></span></div></div>`;
+    };
+    host.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.nav) { st.view = new Date(st.view.getFullYear(), st.view.getMonth() + +b.dataset.nav, 1, 12); draw(); host.querySelector(`[data-nav="${b.dataset.nav}"]`)?.focus(); return; }
+      if (b.dataset.d) { const d = b.dataset.d; if (st.pick === 0) { st.de = st.ate = d; st.pick = 1; } else { if (d < st.de) [st.de, st.ate] = [d, st.de]; else st.ate = d; st.pick = 0; st.hover = ''; } draw(); host.querySelector(`[data-d="${d}"]`)?.focus(); onChange(); }
+    });
+    host.addEventListener('mouseover', e => { if (st.pick !== 1) return; const b = e.target.closest('[data-d]'); if (!b || b.disabled || st.hover === b.dataset.d) return; st.hover = b.dataset.d; host.querySelector('.dp-m').outerHTML = dpMonth(st.view, st); });
+    draw();
+  }
+  const dpNarrow = () => matchMedia('(max-width: 860px)').matches;
+  function dpRender() {
+    const v = DP.view, v2 = new Date(v.getFullYear(), v.getMonth() + 1, 1, 12), hoje = new Date(), last = dpNarrow() ? v : v2;
+    const nextOk = last.getFullYear() < hoje.getFullYear() || (last.getFullYear() === hoje.getFullYear() && last.getMonth() < hoje.getMonth());
+    const n = nDias(DP.de, DP.ate);
+    $('#dp').innerHTML = `
+     <div class="dp-pre" role="listbox" aria-label="Atalhos">${PRESETS.map(([k, t]) => `<button type="button" role="option" data-k="${k}" class="${DP.key === k ? 'on' : ''}" aria-selected="${DP.key === k}">${t}</button>`).join('')}</div>
+     <div class="dp-cal">
+      <div class="dp-nav"><button type="button" class="dp-arr" data-nav="-1" aria-label="Mês anterior"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="dp-arr" data-nav="1" aria-label="Próximo mês" ${nextOk ? '' : 'disabled'}><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      <div class="dp-ms">${dpMonth(v)}${dpMonth(v2)}</div>
+      <div class="dp-ft">
+       <div class="dp-sel"><span class="dp-box"><small>De</small><b>${dBR(DP.de)}</b></span><span class="dp-arrow">→</span><span class="dp-box ${DP.pick === 1 ? 'wait' : ''}"><small>Até</small><b>${DP.pick === 1 ? 'escolha o fim' : dBR(DP.ate)}</b></span><span class="dp-n">${DP.pick === 1 ? '' : n + (n === 1 ? ' dia' : ' dias')}</span></div>
+       <div class="dp-act"><button type="button" class="btn ghost sm" data-x="cancel">Cancelar</button><button type="button" class="btn sm" data-x="ok" ${DP.pick === 1 ? 'disabled' : ''}>Aplicar</button></div>
+      </div>
+     </div>`;
+  }
+  $('#pBtn').addEventListener('click', () => $('#dp').hidden ? dpOpen() : dpClose());
+  $('#dp').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.k) { DP.key = b.dataset.k; DP.pick = 0; if (DP.key !== 'custom') { [DP.de, DP.ate] = dpPreset(DP.key); const t = new Date(DP.ate + 'T12:00'); DP.view = new Date(t.getFullYear(), t.getMonth() - (dpNarrow() ? 0 : 1), 1, 12); } dpRender(); $(`#dp [data-k="${DP.key}"]`).focus(); return; }
+    if (b.dataset.nav) { DP.view = new Date(DP.view.getFullYear(), DP.view.getMonth() + +b.dataset.nav, 1, 12); dpRender(); $(`#dp [data-nav="${b.dataset.nav}"]`)?.focus(); return; }
+    if (b.dataset.d) {
+      const d = b.dataset.d; DP.key = 'custom';
+      if (DP.pick === 0) { DP.de = d; DP.ate = d; DP.pick = 1; } else { if (d < DP.de) [DP.de, DP.ate] = [d, DP.de]; else DP.ate = d; DP.pick = 0; DP.hover = ''; }
+      dpRender(); $(`#dp [data-d="${d}"]`)?.focus(); return;
+    }
+    if (b.dataset.x === 'cancel') return dpClose(true);
+    if (b.dataset.x === 'ok') { P.key = DP.key; P.cDe = DP.de; P.cAte = DP.ate; calcPeriod(); dpClose(true); render(); }
+  });
+  $('#dp').addEventListener('mouseover', e => { if (DP.pick !== 1) return; const b = e.target.closest('[data-d]'); if (!b || b.disabled || DP.hover === b.dataset.d) return; DP.hover = b.dataset.d; $('#dp .dp-ms').innerHTML = dpMonth(DP.view) + dpMonth(new Date(DP.view.getFullYear(), DP.view.getMonth() + 1, 1, 12)); });
+  document.addEventListener('mousedown', e => { if (!$('#dp').hidden && !e.target.closest('#period')) dpClose(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dp').hidden) { e.stopPropagation(); dpClose(true); } });
 
   /* ---------- navegação ---------- */
   const VIEWS = {
@@ -75,7 +152,7 @@
   async function render() {
     const v = cur(), [t, eb, fn, usePeriod, act] = VIEWS[v];
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
-    $('#vTitle').textContent = t; $('#vEyebrow').textContent = usePeriod ? periodLabel() : eb; $('#period').hidden = !usePeriod;
+    $('#vTitle').textContent = t; $('#vEyebrow').textContent = usePeriod ? periodLabel() : eb; $('#period').hidden = !usePeriod; if (usePeriod) pLabel();
     $('#expBtn').hidden = v !== 'resumo'; // exportar fica só no Resumo
     $('#topAct').hidden = !act; topFn = act ? act[1] : null; if (act) $('#topActT').textContent = act[0];
     const view = $('#view'); view.innerHTML = '<div class="card empty">Carregando…</div>';
@@ -365,12 +442,14 @@
       <div><p class="lbl">O que exportar</p><div class="xopts">${EXP.map(([k, t, d]) => `<label class="xopt"><input type="checkbox" name="o" value="${k}" ${expSel.has(k) ? 'checked' : ''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div>
        <div class="xsel"><button type="button" class="link" data-all="1">Marcar tudo</button><button type="button" class="link mut" data-all="0">Desmarcar</button></div></div>
       <div><p class="lbl">Período</p><div class="xper">${per.map(([k, t, d], i) => `<label class="xp"><input type="radio" name="per" value="${k}" ${i ? '' : 'checked'}><span>${t}${d ? `<small>${esc(d)}</small>` : ''}</span></label>`).join('')}</div>
-       <div class="fg xdates" hidden><label class="s3">De<input type="date" name="de" value="${P.de}"></label><label class="s3">Até<input type="date" name="ate" value="${P.ate}"></label></div></div>
+       <div class="xdates" hidden></div></div>
       <div class="xfile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13l2.5 3.5M11.5 13L9 16.5M14 13h2M14 16h2"/></svg><div><b id="xName"></b><small id="xInfo"></small></div></div>
       <p class="small mut">Os pedidos do site trazem nome, telefone e endereço de clientes. Guarde o arquivo com cuidado e não compartilhe (LGPD).</p>
       <p class="err" id="xErr"></p>
       <div class="mfoot"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn" type="submit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Baixar planilha</button></div></form>`, body => {
       const f = body.querySelector('#xf');
+      const XC = { de: P.de, ate: P.ate, hover: '', pick: 0, view: new Date(new Date(P.ate + 'T12:00').getFullYear(), new Date(P.ate + 'T12:00').getMonth(), 1, 12) };
+      miniCal(body.querySelector('.xdates'), XC, () => upd());
       const range = () => {
         const k = f.per.value, t = new Date(); t.setHours(12);
         if (k === 'atual') return [P.de, P.ate, periodLabel()];
@@ -378,14 +457,14 @@
         if (k === 'mesant') return [iso(new Date(t.getFullYear(), t.getMonth() - 1, 1, 12)), iso(new Date(t.getFullYear(), t.getMonth(), 0, 12)), 'Mês passado'];
         if (k === 'ano') return [iso(new Date(t.getFullYear(), 0, 1, 12)), iso(t), 'Este ano'];
         if (k === 'tudo') return ['2000-01-01', iso(t), 'Todo o período'];
-        let de = f.de.value || P.de, ate = f.ate.value || P.ate; if (de > ate) [de, ate] = [ate, de]; return [de, ate, `${dBR(de)} a ${dBR(ate)}`];
+        const de = XC.de, ate = XC.pick === 1 ? XC.de : XC.ate; return [de, ate, `${dBR(de)} a ${dBR(ate)}`];
       };
       const upd = () => {
         body.querySelector('.xdates').hidden = f.per.value !== 'custom';
         const [de, ate] = range(), n = [...f.querySelectorAll('[name=o]:checked')].length;
         body.querySelector('#xName').textContent = fileName(de, ate);
         body.querySelector('#xInfo').textContent = n ? `${n} ite${n > 1 ? 'ns' : 'm'} · ${f.per.value === 'tudo' ? 'todo o histórico' : `${dBR(de)} a ${dBR(ate)}`}` : 'Marque pelo menos um item';
-        f.querySelector('[type=submit]').disabled = !n;
+        f.querySelector('[type=submit]').disabled = !n || (f.per.value === 'custom' && XC.pick === 1);
       };
       body.querySelector('.xsel').addEventListener('click', e => { const b = e.target.closest('[data-all]'); if (!b) return; f.querySelectorAll('[name=o]').forEach(c => { c.checked = b.dataset.all === '1'; }); upd(); });
       f.addEventListener('change', upd); upd();

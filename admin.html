@@ -58,17 +58,12 @@
    <div><img class="mlogo" src="assets/logo-vermelha.svg" alt="Porto Castanhas" width="110" height="36"><p class="eyebrow" id="vEyebrow">Porto Castanhas</p><h1 id="vTitle">Resumo</h1></div>
    <div class="top-r">
     <div class="period" id="period">
-     <select id="pSel" aria-label="Período">
-      <option value="hoje">Hoje</option>
-      <option value="7">Últimos 7 dias</option>
-      <option value="mes" selected>Este mês</option>
-      <option value="mesant">Mês passado</option>
-      <option value="30">Últimos 30 dias</option>
-      <option value="90">Últimos 90 dias</option>
-      <option value="ano">Este ano</option>
-      <option value="custom">Escolher datas…</option>
-     </select>
-     <span class="custom" id="pCustom" hidden><input type="date" id="pDe" aria-label="De"><input type="date" id="pAte" aria-label="Até"></span>
+     <button type="button" class="dp-btn" id="pBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="dp">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+      <span class="dp-l"><b id="pName">Este mês</b><span id="pRange"></span></span>
+      <svg class="ic dp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+     </button>
+     <div class="dp" id="dp" role="dialog" aria-label="Escolher período" hidden></div>
     </div>
     <button class="btn ghost" type="button" id="expBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Exportar</button>
     <button class="btn" type="button" id="topAct" hidden><span class="plus">+</span><span id="topActT">Nova venda</span></button>
