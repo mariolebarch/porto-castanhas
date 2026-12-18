@@ -96,8 +96,16 @@
     $('#demoBanner').hidden = DB.mode !== 'demo';
     calcPeriod(); render();
   }
-  $('#demoReset').addEventListener('click', () => { if (confirm('Restaurar os dados de exemplo? O que você lançou na demonstração será apagado.')) { DB.reset(); render(); toast('Dados de exemplo restaurados'); } });
-  $('#demoClear').addEventListener('click', () => { if (confirm('Apagar vendas, pedidos e despesas de exemplo e zerar o estoque? Os produtos continuam.')) { DB.limpar(); render(); toast('Pronto: comece a lançar do zero'); } });
+  /* TEMPORÁRIO: dados de exemplo para apresentar o painel (remover depois junto com a linha em db.js) */
+  function exemploLigar() { sessionStorage.setItem('pc-exemplo', '1'); sessionStorage.setItem('pc-demo-admin', '1'); localStorage.removeItem('pc-demo-db-v1'); location.hash = 'resumo'; location.reload(); }
+  function exemploDesligar() { sessionStorage.removeItem('pc-exemplo'); sessionStorage.removeItem('pc-demo-admin'); localStorage.removeItem('pc-demo-db-v1'); location.hash = 'resumo'; location.reload(); }
+  if (DB.exemplo) {
+    $('#demoBanner').querySelector('span').innerHTML = '<b>Dados de exemplo.</b> Nada aqui é real e nada vai para o banco da loja.';
+    $('#demoBanner').querySelector('span:last-child').innerHTML = '<button type="button" id="exOff">Voltar aos dados reais</button>';
+    $('#exOff').addEventListener('click', exemploDesligar);
+  }
+  $('#demoReset')?.addEventListener('click', () => { if (confirm('Restaurar os dados de exemplo? O que você lançou na demonstração será apagado.')) { DB.reset(); render(); toast('Dados de exemplo restaurados'); } });
+  $('#demoClear')?.addEventListener('click', () => { if (confirm('Apagar vendas, pedidos e despesas de exemplo e zerar o estoque? Os produtos continuam.')) { DB.limpar(); render(); toast('Pronto: comece a lançar do zero'); } });
 
   /* ---------- modal ---------- */
   let lastFocus = null;
@@ -113,6 +121,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').classList.contains('open')) closeModal(); });
 
   /* ---------- métricas ---------- */
+  const ativas = l => l.filter(v => !v.cancelada_em); // vendas canceladas ficam guardadas, mas fora das contas
   function metricas(vendas, despesas) {
     const fat = vendas.reduce((s, v) => s + +v.total, 0), custo = vendas.reduce((s, v) => s + +v.custo, 0), frete = vendas.reduce((s, v) => s + +v.frete, 0);
     const desp = (despesas || []).reduce((s, d) => s + +d.valor, 0);
@@ -137,7 +146,7 @@
   }
   async function vResumo(view) {
     const [pa, pb] = prevPeriod();
-    const [vendas, desp, prev, prevD, ped, prods] = await Promise.all([DB.vendas(P.de, P.ate), DB.despesas(P.de, P.ate), DB.vendas(pa, pb), DB.despesas(pa, pb), DB.pedidos(), DB.produtosAdmin()]);
+    const [vendas, desp, prev, prevD, ped, prods] = await Promise.all([DB.vendas(P.de, P.ate).then(ativas), DB.despesas(P.de, P.ate), DB.vendas(pa, pb).then(ativas), DB.despesas(pa, pb), DB.pedidos(), DB.produtosAdmin()]);
     const m = metricas(vendas, desp), mp = metricas(prev, prevD);
     const vs = prods.filter(p => p.ativo).flatMap(p => p.variantes.filter(v => v.ativo).map(v => ({ ...v, nome: p.nome })));
     const pend = ped.filter(p => p.status === 'aguardando'), low = vs.filter(v => v.estoque <= LOW), semCusto = vs.filter(v => !(+v.custo > 0));
@@ -193,7 +202,9 @@
        ${canais.length ? `<div class="seg" role="img" aria-label="${canais.map(([c, v]) => `${CANAIS[c] || c} ${pct(v / cTot)}`).join(', ')}">${canais.map(([c, v]) => `<span style="flex:${v};background:${CORCANAL[c] || '#8C847E'}" title="${CANAIS[c] || esc(c)}: ${brl(v)} (${pct(v / cTot)})">${v / cTot >= .14 ? pct(v / cTot) : ''}</span>`).join('')}</div>
        <div class="seglist">${canais.map(([c, v]) => `<div><i style="background:${CORCANAL[c] || '#8C847E'}"></i><span>${CANAIS[c] || esc(c)}</span><b>${brl(v)}</b><small>${pct(v / cTot)}</small></div>`).join('')}</div>` : '<p class="empty">Sem vendas no período.</p>'}
       </div>
-     </div>`;
+     </div>
+     ${DB.mode === 'supabase' ? '<p class="ex-link"><button type="button" id="exOn">Ver com dados de exemplo</button></p>' : ''}`;
+    view.querySelector('#exOn')?.addEventListener('click', exemploLigar); // TEMPORÁRIO
     const el = view.querySelector('#chart');
     view.querySelector('#chMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; chartMode = b.dataset.m; view.querySelectorAll('#chMode button').forEach(x => x.classList.toggle('on', x === b)); drawChart(el, data, dPrev); });
     if (chartRO) chartRO.disconnect();
@@ -302,22 +313,40 @@
   async function vVendas(view) {
     const all = await DB.vendas(P.de, P.ate);
     const list = vendaCanal === 'todos' ? all : all.filter(v => v.canal === vendaCanal);
-    const m = metricas(list);
+    const m = metricas(ativas(list)), nCanc = list.length - ativas(list).length;
     view.innerHTML = `
      <div class="kpis"><div class="kpi hl"><span>Faturamento</span><b>${brl(m.fat)}</b><small>${m.n} vendas · ${m.pacotes} pacotes</small></div><div class="kpi"><span>Custo dos produtos</span><b>${brl(m.custo)}</b></div><div class="kpi"><span>Lucro bruto</span><b>${brl(m.lb)}</b><small>margem ${pct(m.fat ? m.lb / m.fat : NaN)}</small></div></div>
      <div class="card"><div class="card-h"><div class="tabs" id="cTabs">${[['todos', 'Todas'], ...Object.entries(CANAIS)].map(([k, l]) => `<button data-t="${k}" class="${k === vendaCanal ? 'on' : ''}">${l}</button>`).join('')}</div>
       </div>
       ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Canal</th><th>Cliente</th><th>Itens</th><th class="r">Total</th><th class="r">Lucro</th><th></th></tr></thead><tbody>
-      ${list.map(v => `<tr><td>${dBR(v.data)}</td><td><span class="badge ${v.canal}">${CANAIS[v.canal] || v.canal}</span></td><td>${esc(v.cliente || '—')}<span class="sub">${esc(v.pagamento || '')}</span></td>
-       <td>${v.itens.map(i => `${i.qtd}× ${esc(i.produto)} ${kgl(i.gramas)}`).join('<br>')}${v.obs ? `<span class="sub">${esc(v.obs)}</span>` : ''}</td>
+      ${list.map(v => `<tr class="${v.cancelada_em ? 'cx' : ''}"><td>${dBR(v.data)}${v.cancelada_em ? '<span class="badge cxb">Cancelada</span>' : ''}</td><td><span class="badge ${v.canal}">${CANAIS[v.canal] || v.canal}</span></td><td>${esc(v.cliente || '—')}<span class="sub">${esc(v.pagamento || '')}</span></td>
+       <td>${v.itens.map(i => `${i.qtd}× ${esc(i.produto)} ${kgl(i.gramas)}`).join('<br>')}${v.obs ? `<span class="sub">${esc(v.obs)}</span>` : ''}${v.cancelada_em ? `<span class="sub cxm">Cancelada em ${dtBR(v.cancelada_em)} · ${esc(v.motivo_cancel || '')}</span>` : ''}</td>
        <td class="r num">${brl(v.total)}${+v.frete ? `<span class="sub">+ frete ${brl(v.frete)}</span>` : ''}</td><td class="r num">${brl(v.total - v.custo)}</td>
-       <td class="r"><button class="link mut" data-del="${v.id}" title="Excluir e devolver ao estoque">Excluir</button></td></tr>`).join('')}
-      </tbody></table></div>` : '<p class="empty">Nenhuma venda no período. Use “Nova venda” para lançar vendas feitas fora do site.</p>'}</div>`;
+       <td class="r">${v.cancelada_em ? '' : `<div class="actions"><button class="btn sm ghost" data-cp="${v.id}" title="Abre uma cópia para ajustar; ao salvar, esta venda é cancelada">Copiar</button><button class="btn sm ghost danger" data-cx="${v.id}">Cancelar</button></div>`}</td></tr>`).join('')}
+      </tbody></table></div>${nCanc ? `<p class="small mut tnote">${nCanc} venda${nCanc > 1 ? 's canceladas aparecem riscadas e ficam' : ' cancelada aparece riscada e fica'} fora do faturamento.</p>` : ''}` : '<p class="empty">Nenhuma venda no período. Use “Nova venda” para lançar vendas feitas fora do site.</p>'}</div>`;
     view.querySelector('#cTabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { vendaCanal = b.dataset.t; vVendas(view); } });
-    view.querySelector('tbody')?.addEventListener('click', async e => {
-      const b = e.target.closest('[data-del]'); if (!b) return;
-      if (!confirm('Excluir esta venda? Os pacotes voltam para o estoque.')) return;
-      await run(() => DB.excluirVenda(+b.dataset.del), 'Venda excluída e estoque devolvido'); render();
+    view.querySelector('tbody')?.addEventListener('click', e => {
+      const cp = e.target.closest('[data-cp]'), cx = e.target.closest('[data-cx]');
+      const v = list.find(x => x.id === +(cp || cx)?.dataset[cp ? 'cp' : 'cx']); if (!v) return;
+      cp ? novaVenda(v) : cancelarVendaModal(v);
+    });
+  }
+  const MOTIVOS = ['Registro errado', 'Cliente desistiu', 'Devolução', 'Pagamento não confirmado', 'Outro'];
+  function motivoHTML() { return `<label class="s6">Motivo<select name="mot">${MOTIVOS.map(m => `<option>${m}</option>`).join('')}</select></label><label class="s6">Detalhe (opcional)<input name="det" maxlength="120" placeholder="Ex.: quantidade digitada errada"></label>`; }
+  const motivoDe = f => f.mot.value + (f.det.value.trim() ? ': ' + f.det.value.trim().replace(/·/g, '-') : '');
+  function cancelarVendaModal(v) {
+    modal('Cancelar venda', `<form id="cf" class="mform">
+      <div class="recap"><b>${dBR(v.data)} · ${CANAIS[v.canal] || esc(v.canal)}${v.cliente ? ' · ' + esc(v.cliente) : ''}</b><span>${v.itens.map(i => `${i.qtd}× ${esc(i.produto)} ${kgl(i.gramas)}`).join(', ')}</span><span class="num">${brl(v.total)}</span></div>
+      <div class="fg">${motivoHTML()}</div>
+      <p class="hint">Os pacotes voltam para o estoque. A venda <b>não é apagada</b>: continua na lista, riscada e marcada como cancelada, com a data e o motivo, e sai do faturamento.</p>
+      <p class="err" id="cErr"></p>
+      <div class="mfoot"><button type="button" class="btn ghost" data-close>Voltar</button><button class="btn danger" type="submit">Cancelar venda</button></div></form>`, body => {
+      const f = body.querySelector('#cf');
+      f.addEventListener('submit', async e => {
+        e.preventDefault(); const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+        try { await DB.cancelarVenda(v.id, motivoDe(f)); closeModal(); toast('Venda cancelada e pacotes devolvidos ao estoque'); render(); badges(); }
+        catch (err) { body.querySelector('#cErr').textContent = err.message; btn.disabled = false; }
+      });
     });
   }
   /* ================= EXPORTAR PARA EXCEL ================= */
@@ -383,7 +412,7 @@
     ]);
     const sheets = [], C = c => CANAIS[c] || c;
     if (has('resumo')) {
-      const m = metricas(vendas, desp), porC = {}; vendas.forEach(v => { porC[v.canal] = (porC[v.canal] || 0) + +v.total; });
+      const va = ativas(vendas), m = metricas(va, desp), porC = {}; va.forEach(v => { porC[v.canal] = (porC[v.canal] || 0) + +v.total; });
       const rows = [['Período', label], ['De', { v: de === '2000-01-01' ? '' : de, t: 'date' }], ['Até', { v: ate, t: 'date' }], ['Gerado em', { v: new Date().toISOString(), t: 'dt' }], ['', ''],
         ['Faturamento', { v: m.fat, t: 'money' }], ['Custo dos produtos', { v: m.custo, t: 'money' }], ['Lucro bruto', { v: m.lb, t: 'money' }], ['Margem bruta', { v: m.fat ? m.lb / m.fat : 0, t: 'pct' }],
         ['Despesas', { v: m.desp, t: 'money' }], ['Lucro líquido', { v: m.ll, t: 'boldmoney' }], ['Vendas', { v: m.n, t: 'int' }], ['Pacotes vendidos', { v: m.pacotes, t: 'int' }], ['Ticket médio', { v: m.ticket, t: 'money' }], ['Frete cobrado (fora do faturamento)', { v: m.frete, t: 'money' }],
@@ -391,11 +420,11 @@
       sheets.push({ name: 'Resumo', cols: [{ h: 'Indicador', w: 38 }, { h: 'Valor', w: 22 }], rows, filter: false });
     }
     if (has('vendas')) {
-      sheets.push({ name: 'Vendas', cols: [{ h: 'Data', t: 'date', w: 12 }, { h: 'Nº', t: 'int', w: 7 }, { h: 'Canal', w: 12 }, { h: 'Cliente' }, { h: 'Pagamento' }, { h: 'Itens', w: 48 }, { h: 'Pacotes', t: 'int', w: 9 }, { h: 'Total', t: 'money', w: 14 }, { h: 'Custo', t: 'money', w: 14 }, { h: 'Lucro bruto', t: 'money', w: 14 }, { h: 'Margem', t: 'pct', w: 9 }, { h: 'Frete', t: 'money', w: 12 }, { h: 'Obs.', w: 30 }],
-        rows: vendas.map(v => [v.data, v.id, C(v.canal), v.cliente || '', v.pagamento || '', v.itens.map(i => `${i.qtd}× ${i.produto} ${kgl(i.gramas)}`).join('; '), v.itens.reduce((s, i) => s + i.qtd, 0), +v.total, +v.custo, v.total - v.custo, v.total ? (v.total - v.custo) / v.total : 0, +v.frete, v.obs || ''])
+      sheets.push({ name: 'Vendas', cols: [{ h: 'Data', t: 'date', w: 12 }, { h: 'Nº', t: 'int', w: 7 }, { h: 'Canal', w: 12 }, { h: 'Cliente' }, { h: 'Pagamento' }, { h: 'Itens', w: 48 }, { h: 'Pacotes', t: 'int', w: 9 }, { h: 'Total', t: 'money', w: 14 }, { h: 'Custo', t: 'money', w: 14 }, { h: 'Lucro bruto', t: 'money', w: 14 }, { h: 'Margem', t: 'pct', w: 9 }, { h: 'Frete', t: 'money', w: 12 }, { h: 'Situação', w: 12 }, { h: 'Cancelada em', t: 'dt', w: 17 }, { h: 'Motivo do cancelamento', w: 34 }, { h: 'Obs.', w: 30 }],
+        rows: vendas.map(v => [v.data, v.id, C(v.canal), v.cliente || '', v.pagamento || '', v.itens.map(i => `${i.qtd}× ${i.produto} ${kgl(i.gramas)}`).join('; '), v.itens.reduce((s, i) => s + i.qtd, 0), +v.total, +v.custo, v.total - v.custo, v.total ? (v.total - v.custo) / v.total : 0, +v.frete, v.cancelada_em ? 'Cancelada' : 'Válida', v.cancelada_em || '', v.motivo_cancel || '', v.obs || ''])
       });
       sheets.push({ name: 'Itens vendidos', cols: [{ h: 'Data', t: 'date', w: 12 }, { h: 'Venda nº', t: 'int', w: 9 }, { h: 'Canal', w: 12 }, { h: 'Produto', w: 30 }, { h: 'Peso (g)', t: 'int', w: 9 }, { h: 'Qtd', t: 'int', w: 6 }, { h: 'Preço unit.', t: 'money', w: 13 }, { h: 'Custo unit.', t: 'money', w: 13 }, { h: 'Total', t: 'money', w: 13 }, { h: 'Lucro', t: 'money', w: 13 }],
-        rows: vendas.flatMap(v => v.itens.map(i => [v.data, v.id, C(v.canal), i.produto, i.gramas, i.qtd, +i.preco_unit, +i.custo_unit, i.qtd * i.preco_unit, i.qtd * (i.preco_unit - i.custo_unit)]))
+        rows: ativas(vendas).flatMap(v => v.itens.map(i => [v.data, v.id, C(v.canal), i.produto, i.gramas, i.qtd, +i.preco_unit, +i.custo_unit, i.qtd * i.preco_unit, i.qtd * (i.preco_unit - i.custo_unit)]))
       });
     }
     if (has('pedidos')) {
@@ -415,8 +444,8 @@
       });
     }
     if (has('compras')) {
-      sheets.push({ name: 'Compras', cols: [{ h: 'Data', t: 'date', w: 12 }, { h: 'Produto', w: 28 }, { h: 'Fornecedor', w: 26 }, { h: 'Quantidade (kg)', t: 'num', w: 15 }, { h: 'Valor pago', t: 'money', w: 14 }, { h: 'Custo por kg', t: 'money', w: 14 }, { h: 'Validade', w: 12 }],
-        rows: desp.filter(d => /^Compra: [\d.,]+ kg de /.test(d.descricao)).map(d => { const l = loteInfo(d.descricao); return [d.data, l.produto, l.forn, l.kg, +d.valor, l.kg ? d.valor / l.kg : '', l.val]; })
+      sheets.push({ name: 'Compras', cols: [{ h: 'Data', t: 'date', w: 12 }, { h: 'Produto', w: 28 }, { h: 'Fornecedor', w: 26 }, { h: 'Quantidade (kg)', t: 'num', w: 15 }, { h: 'Valor pago', t: 'money', w: 14 }, { h: 'Custo por kg', t: 'money', w: 14 }, { h: 'Validade', w: 12 }, { h: 'Situação', w: 12 }, { h: 'Motivo do cancelamento', w: 34 }],
+        rows: desp.filter(d => RE_COMPRA.test(d.descricao)).map(d => { const l = loteInfo(d.descricao), vp = l.cancelada ? l.pago : +d.valor; return [d.data, l.produto, l.forn, l.kg, vp, l.kg ? vp / l.kg : '', l.val, l.cancelada ? 'Cancelada' : 'Válida', l.motivo]; })
       });
     }
     if (has('despesas')) {
@@ -428,25 +457,29 @@
   }
 
   /* ---------- nova venda (fora do site) ---------- */
-  async function novaVenda() {
+  async function novaVenda(orig) { // orig: venda copiada; ao salvar, a original é cancelada
     const prods = await run(() => DB.produtosAdmin());
     const vs = prods.flatMap(p => p.variantes.filter(v => v.ativo).map(v => ({ ...v, nome: p.nome, pativo: p.ativo })));
     if (!vs.length) { toast('Cadastre um produto antes de lançar vendas', true); return; }
     const opt = sel => vs.map(v => `<option value="${v.id}" ${v.id === sel ? 'selected' : ''}>${esc(v.nome)} ${kgl(v.gramas)} · estoque ${v.estoque}</option>`).join('');
-    const rowHTML = () => `<div class="row"><label>Produto<select name="vid">${opt(vs[0].id)}</select></label><label>Qtd<input name="qtd" type="number" min="1" value="1" inputmode="numeric"></label><label>Preço un.<input name="pu" inputmode="decimal" value="${String(vs[0].preco).replace('.', ',')}"></label><button type="button" class="rmv" aria-label="Remover item">×</button></div>`;
-    modal('Nova venda', `<form id="vf" class="mform">
-      <div class="fg"><label class="s2">Data<input type="date" name="data" value="${window.DB.hoje()}" required></label>
-       <label class="s2">Canal<select name="canal">${Object.entries(CANAIS).filter(([k]) => k !== 'site').map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}<option value="site">Site</option></select></label>
-       <label class="s2">Pagamento<select name="pag">${PAGS.map(p => `<option>${p}</option>`).join('')}</select></label>
-       <label class="s4">Cliente (opcional)<input name="cliente" autocomplete="off"></label><label class="s2">Frete cobrado<input name="frete" inputmode="decimal" placeholder="0,00"></label></div>
-      <div><p class="lbl">Itens</p><div class="rows" id="rows">${rowHTML()}</div><button type="button" class="link addl" id="addRow">+ Adicionar outro produto</button></div>
-      <label>Observação<input name="obs" placeholder="Ex.: venda na feira, brinde, cliente fixo"></label>
+    const brv = n => String(n).replace('.', ',');
+    const rowHTML = (it = {}) => { const v = vs.find(x => x.id === it.variante_id) || vs[0]; return `<div class="row"><label>Produto<select name="vid">${opt(v.id)}</select></label><label>Qtd<input name="qtd" type="number" min="1" value="${it.qtd || 1}" inputmode="numeric"></label><label>Preço un.<input name="pu" inputmode="decimal" value="${brv(it.preco_unit ?? v.preco)}"></label><button type="button" class="rmv" aria-label="Remover item">×</button></div>`; };
+    const o = orig || {}, canais = [...Object.entries(CANAIS).filter(([k]) => k !== 'site'), ['site', 'Site']];
+    let jaCancelada = false;
+    modal(orig ? 'Copiar venda' : 'Nova venda', `<form id="vf" class="mform">
+      ${orig ? `<p class="hint warn">Esta é uma cópia da venda de ${dBR(o.data)}. Ajuste o que precisar: ao salvar, <b>a venda anterior será cancelada</b> (fica no histórico, riscada) e esta entra no lugar dela.</p>` : ''}
+      <div class="fg"><label class="s2">Data<input type="date" name="data" value="${o.data || window.DB.hoje()}" required></label>
+       <label class="s2">Canal<select name="canal">${canais.map(([k, l]) => `<option value="${k}" ${k === o.canal ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+       <label class="s2">Pagamento<select name="pag">${PAGS.map(p => `<option ${p === o.pagamento ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
+       <label class="s4">Cliente (opcional)<input name="cliente" autocomplete="off" value="${esc(o.cliente || '')}"></label><label class="s2">Frete cobrado<input name="frete" inputmode="decimal" placeholder="0,00" value="${+o.frete ? brv(o.frete) : ''}"></label></div>
+      <div><p class="lbl">Itens</p><div class="rows" id="rows">${orig ? o.itens.map(rowHTML).join('') : rowHTML()}</div><button type="button" class="link addl" id="addRow">+ Adicionar outro produto</button></div>
+      <label>Observação<input name="obs" placeholder="Ex.: venda na feira, brinde, cliente fixo" value="${esc(o.obs || '')}"></label>
       <div class="totbox" id="vt"></div><p class="err" id="vErr"></p>
-      <div class="mfoot"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn" type="submit">Lançar venda</button></div></form>`, body => {
+      <div class="mfoot"><button type="button" class="btn ghost" data-close>Voltar</button><button class="btn" type="submit">${orig ? 'Salvar e cancelar a anterior' : 'Lançar venda'}</button></div></form>`, body => {
       const f = body.querySelector('#vf'), rows = body.querySelector('#rows');
       const calc = () => {
         let t = 0, c = 0, warn = '';
-        rows.querySelectorAll('.row').forEach(r => { const v = vs.find(x => x.id === +r.querySelector('[name=vid]').value), q = +r.querySelector('[name=qtd]').value || 0, pu = num(r.querySelector('[name=pu]').value); t += q * pu; c += q * (+v.custo || 0); if (q > v.estoque) warn = `Estoque insuficiente: ${v.nome} ${kgl(v.gramas)} tem ${v.estoque}.`; });
+        rows.querySelectorAll('.row').forEach(r => { const v = vs.find(x => x.id === +r.querySelector('[name=vid]').value), q = +r.querySelector('[name=qtd]').value || 0, pu = num(r.querySelector('[name=pu]').value); t += q * pu; c += q * (+v.custo || 0); const volta = orig && !jaCancelada ? o.itens.filter(i => i.variante_id === v.id).reduce((s2, i) => s2 + i.qtd, 0) : 0; if (q > v.estoque + volta) warn = `Estoque insuficiente: ${v.nome} ${kgl(v.gramas)} tem ${v.estoque + volta}.`; });
         body.querySelector('#vt').innerHTML = `<div><span>Total dos produtos</span><span class="num">${brl(t)}</span></div><div><span>Custo</span><span class="num">${brl(c)}</span></div><div class="g"><span>Lucro bruto</span><span>${brl(t - c)}</span></div>`;
         body.querySelector('#vErr').textContent = warn;
       };
@@ -460,8 +493,11 @@
         const itens = [...rows.querySelectorAll('.row')].map(r => ({ variante_id: +r.querySelector('[name=vid]').value, qtd: +r.querySelector('[name=qtd]').value, preco_unit: num(r.querySelector('[name=pu]').value) }));
         if (itens.some(i => !(i.qtd >= 1))) { body.querySelector('#vErr').textContent = 'Informe a quantidade de cada item.'; return; }
         const btn = f.querySelector('[type=submit]'); btn.disabled = true;
-        try { await DB.registrarVenda({ data: d.data, canal: d.canal, cliente: d.cliente.trim(), pagamento: d.pag, itens, frete: num(d.frete), obs: d.obs.trim() }); closeModal(); toast('Venda lançada e estoque atualizado'); render(); }
-        catch (err) { body.querySelector('#vErr').textContent = err.message; btn.disabled = false; }
+        try {
+          if (orig && !jaCancelada) { await DB.cancelarVenda(o.id, 'Corrigida: substituída por uma cópia ajustada'); jaCancelada = true; }
+          await DB.registrarVenda({ data: d.data, canal: d.canal, cliente: d.cliente.trim(), pagamento: d.pag, itens, frete: num(d.frete), obs: d.obs.trim() });
+          closeModal(); toast(orig ? 'Venda corrigida: a anterior foi cancelada' : 'Venda lançada e estoque atualizado'); render();
+        } catch (err) { body.querySelector('#vErr').textContent = (jaCancelada ? 'A venda anterior já foi cancelada. ' : '') + err.message; btn.disabled = false; }
       });
     });
   }
@@ -470,7 +506,7 @@
   async function vEstoque(view) {
     const ano = new Date(); ano.setFullYear(ano.getFullYear() - 1);
     const [prods, mov, desp] = await Promise.all([DB.produtosAdmin(), DB.movimentos(60), DB.despesas(iso(ano), window.DB.hoje())]);
-    const lotes = desp.filter(d => /^Compra: [\d.,]+ kg de /.test(d.descricao)).map(d => ({ ...d, ...loteInfo(d.descricao) }));
+    const lotes = desp.filter(d => RE_COMPRA.test(d.descricao)).map(d => ({ ...d, ...loteInfo(d.descricao) }));
     const rows = prods.flatMap(p => p.variantes.filter(v => v.ativo).map(v => ({ ...v, nome: p.nome, pativo: p.ativo, prod: p })));
     const tot = rows.reduce((s, v) => s + Math.max(0, v.estoque), 0), vc = rows.reduce((s, v) => s + Math.max(0, v.estoque) * v.custo, 0), vv = rows.reduce((s, v) => s + Math.max(0, v.estoque) * v.preco, 0);
     const TIPO = { entrada: 'Entrada', venda: 'Venda', ajuste: 'Ajuste', cancelamento: 'Devolução' };
@@ -483,15 +519,20 @@
        <td class="r num">${+v.custo ? brl(v.custo) : '<span class="mut">—</span>'}</td><td class="r num">${brl(v.preco)}</td><td class="r">${+v.custo ? pct((v.preco - v.custo) / v.preco) : '—'}</td>
        <td class="r"><div class="actions"><button class="btn sm ghost" data-aj="${v.id}">Ajustar</button><button class="btn sm" data-en="${v.id}">+ Pacotes</button></div></td></tr>`).join('') || '<tr><td colspan="6" class="empty">Nenhum produto ativo.</td></tr>'}
       </tbody></table></div></div>
-     <div class="card"><div class="card-h"><h2>Compras</h2><p class="small mut">Últimos 12 meses. Cada compra também entra nas despesas.</p></div>
-      ${lotes.length ? `<div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Produto</th><th>Fornecedor</th><th class="r">Quantidade</th><th class="r">Valor pago</th><th class="r">Custo por kg</th><th>Validade</th></tr></thead><tbody>
-      ${lotes.map(l => `<tr><td>${dBR(l.data)}</td><td>${esc(l.produto)}</td><td>${esc(l.forn || '—')}</td><td class="r num">${l.kg ? l.kg.toLocaleString('pt-BR') + ' kg' : '—'}</td><td class="r num">${brl(l.valor)}</td><td class="r num">${l.kg ? brl(l.valor / l.kg) : '—'}</td><td>${esc(l.val || '—')}</td></tr>`).join('')}</tbody></table></div>`
+     <div class="card" id="compras"><div class="card-h"><h2>Compras</h2><p class="small mut">Últimos 12 meses. Cada compra também entra nas despesas.</p></div>
+      ${lotes.length ? `<div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Produto</th><th>Fornecedor</th><th class="r">Quantidade</th><th class="r">Valor pago</th><th class="r">Custo por kg</th><th>Validade</th><th></th></tr></thead><tbody>
+      ${lotes.map(l => { const vp = l.cancelada ? l.pago : +l.valor; return `<tr class="${l.cancelada ? 'cx' : ''}"><td>${dBR(l.data)}${l.cancelada ? '<span class="badge cxb">Cancelada</span>' : ''}</td><td>${esc(l.produto)}${l.cancelada ? `<span class="sub cxm">${esc(l.motivo)}</span>` : ''}</td><td>${esc(l.forn || '—')}</td><td class="r num">${l.kg ? l.kg.toLocaleString('pt-BR') + ' kg' : '—'}</td><td class="r num">${brl(vp)}</td><td class="r num">${l.kg ? brl(vp / l.kg) : '—'}</td><td>${esc(l.val || '—')}</td>
+       <td class="r">${l.cancelada ? '' : `<div class="actions"><button class="btn sm ghost" data-lcp="${l.id}" title="Abre uma cópia para ajustar; ao salvar, esta compra é cancelada">Copiar</button><button class="btn sm ghost danger" data-lcx="${l.id}">Cancelar</button></div>`}</td></tr>`; }).join('')}</tbody></table></div>`
       : '<p class="empty">Nenhuma compra registrada. Use “Registrar compra” quando comprar castanha do fornecedor.</p>'}
      </div>
      <div class="card"><div class="card-h"><h2>Histórico de movimentações</h2></div>
       ${mov.length ? `<div class="tbl-wrap"><table><thead><tr><th>Quando</th><th>Produto</th><th>Tipo</th><th class="r">Qtd</th><th>Obs.</th></tr></thead><tbody>
       ${mov.map(m => `<tr><td>${dtBR(m.criado_em)}</td><td>${esc(m.produto)} ${m.gramas ? kgl(m.gramas) : ''}</td><td>${TIPO[m.tipo] || m.tipo}</td><td class="r num ${m.qtd < 0 ? 'neg' : 'pos'}">${m.qtd > 0 ? '+' : ''}${m.qtd}</td><td class="small mut">${esc(m.obs || m.ref || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nenhuma movimentação ainda.</p>'}
      </div>`;
+    view.querySelector('#compras').addEventListener('click', e => {
+      const cp = e.target.closest('[data-lcp]'), cx = e.target.closest('[data-lcx]'); if (!cp && !cx) return;
+      const l = lotes.find(x => x.id === +(cp || cx).dataset[cp ? 'lcp' : 'lcx']); if (l) cp ? novoLote(l) : cancelarCompraModal(l);
+    });
     view.querySelector('tbody').addEventListener('click', e => {
       const en = e.target.closest('[data-en]'), aj = e.target.closest('[data-aj]');
       const v = rows.find(x => x.id === +(en || aj)?.dataset[en ? 'en' : 'aj']); if (!v) return;
@@ -525,32 +566,71 @@
   /* ---------- compra de lote (castanha a granel do fornecedor) ---------- */
   const kgNum = v => /,/.test(String(v)) ? num(v) : +v || 0; // aceita 2,5 e 2.5
   const kgTxt = n => (+n).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
-  function loteInfo(t) { // "Compra: 15 kg de Castanha de caju · Fornecedor · validade 30/06/2027"
-    const [a, ...rest] = String(t || '').split(' · '); const m = /^Compra:\s*([\d.,]+)\s*kg de (.+)$/.exec(a);
-    const val = (rest.find(x => /^validade /.test(x)) || '').replace('validade ', ''), forn = rest.filter(x => !/^validade /.test(x)).join(' · ');
-    return m ? { kg: num(m[1]), produto: m[2], forn, val } : { kg: 0, produto: a.replace(/^Compra:\s*/, ''), forn, val };
+  const RE_COMPRA = /^Compra( cancelada)?: [\d.,]+ kg de /;
+  // "Compra: 15 kg de Castanha de caju · Fornecedor · validade 30/06/2027 · embalagem 0,50 · ref C1A2B3"
+  // cancelada: "Compra cancelada: … · pago 975,00 · motivo: Registro errado"
+  function loteInfo(t) {
+    const [a, ...rest] = String(t || '').split(' · '); const m = /^Compra(?: cancelada)?:\s*([\d.,]+)\s*kg de (.+)$/.exec(a);
+    const KEYS = /^(validade |ref |pago |embalagem |motivo: )/, get = k => { const x = rest.find(y => y.startsWith(k)); return x ? x.slice(k.length) : ''; };
+    const forn = rest.filter(x => !KEYS.test(x)).join(' · ');
+    return { kg: m ? num(m[1]) : 0, produto: m ? m[2] : a.replace(/^Compra(?: cancelada)?:\s*/, ''), forn, val: get('validade '), ref: get('ref '), emb: num(get('embalagem ')), pago: num(get('pago ')), motivo: get('motivo: '), cancelada: /^Compra cancelada:/.test(a) };
   }
-  async function novoLote() {
+  // pacotes que entraram no estoque por esta compra (pelo código da compra; nas antigas, pela data)
+  async function pacotesDaCompra(l, prods) {
+    const mov = await DB.movimentos(3000), p = prods.find(x => x.nome === l.produto), vids = p ? p.variantes.map(v => v.id) : [];
+    const ms = mov.filter(m => m.tipo === 'entrada' && (l.ref ? String(m.obs || '').startsWith(`Compra ${l.ref} `) : m.obs === `Compra de ${dBR(l.data)}` && vids.includes(m.variante_id)));
+    const por = {}; ms.forEach(m => { por[m.variante_id] = (por[m.variante_id] || 0) + m.qtd; });
+    return Object.entries(por).map(([vid, q]) => { let v = null; prods.forEach(pp => pp.variantes.forEach(x => { if (x.id === +vid) v = { ...x, nome: pp.nome }; })); return { v, q }; }).filter(x => x.v && x.q > 0);
+  }
+  async function cancelarCompra(l, motivo, pac) {
+    const tag = l.ref ? `Compra ${l.ref}` : `Compra de ${dBR(l.data)}`;
+    for (const x of pac) await DB.moverEstoque(x.v.id, -x.q, 'ajuste', `${tag} cancelada · ${motivo}`);
+    await DB.salvarDespesa({ id: l.id, data: l.data, categoria: l.categoria, valor: 0, descricao: `${l.descricao.replace(/^Compra:/, 'Compra cancelada:')} · pago ${String(l.valor).replace('.', ',')} · motivo: ${motivo}` });
+  }
+  async function cancelarCompraModal(l) {
+    const prods = await run(() => DB.produtosAdmin()), pac = await pacotesDaCompra(l, prods);
+    const falta = pac.filter(x => x.v.estoque < x.q);
+    modal('Cancelar compra', `<form id="kf" class="mform">
+      <div class="recap"><b>${dBR(l.data)} · ${esc(l.produto)}${l.forn ? ' · ' + esc(l.forn) : ''}</b><span>${kgTxt(l.kg)} kg</span><span class="num">${brl(l.valor)}</span></div>
+      <div class="fg">${motivoHTML()}</div>
+      <p class="hint">${pac.length ? `Saem do estoque: <b>${pac.map(x => `${x.q} × ${kgl(x.v.gramas)}`).join(', ')}</b>. ` : 'Nenhum pacote desta compra entrou no estoque. '}O valor sai das despesas. A compra <b>não é apagada</b>: continua na tabela, riscada e marcada como cancelada.</p>
+      ${falta.length ? `<p class="hint warn">Parte desses pacotes já foi vendida (${falta.map(x => `${kgl(x.v.gramas)}: estoque ${x.v.estoque}`).join(', ')}). O estoque vai ficar negativo; depois corrija em “Ajustar”.</p>` : ''}
+      <p class="small mut">Pacotes lançados depois em “+ Pacotes” não saem sozinhos. O custo dos pacotes também não volta sozinho: confira em Produtos.</p>
+      <p class="err" id="kErr"></p>
+      <div class="mfoot"><button type="button" class="btn ghost" data-close>Voltar</button><button class="btn danger" type="submit">Cancelar compra</button></div></form>`, body => {
+      const f = body.querySelector('#kf');
+      f.addEventListener('submit', async e => {
+        e.preventDefault(); const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+        try { await cancelarCompra(l, motivoDe(f), pac); closeModal(); toast('Compra cancelada'); render(); badges(); }
+        catch (err) { body.querySelector('#kErr').textContent = err.message; btn.disabled = false; }
+      });
+    });
+  }
+  async function novoLote(orig) { // orig: compra copiada; ao salvar, a original é cancelada
     const prods = (await run(() => DB.produtosAdmin())).filter(p => p.variantes.some(v => v.ativo));
+    const o = orig || {}, oPac = orig ? await pacotesDaCompra(o, prods) : [], brv = n => n ? String(n).replace('.', ',') : '';
+    const oProd = orig && prods.find(p => p.nome === o.produto), oVal = o.val ? o.val.split('/').reverse().join('-') : '';
+    let jaCancelada = false;
     if (!prods.length) { toast('Cadastre um produto antes de registrar compras', true); return; }
-    modal('Registrar compra', `<form id="lf" class="mform">
+    modal(orig ? 'Copiar compra' : 'Registrar compra', `<form id="lf" class="mform">
+      ${orig ? `<p class="hint warn">Esta é uma cópia da compra de ${dBR(o.data)}. Ajuste o que precisar: ao salvar, <b>a compra anterior será cancelada</b> (fica na tabela, riscada; os pacotes dela saem do estoque) e esta entra no lugar dela.</p>` : ''}
       <p class="mut small">Use quando comprar castanha a granel do fornecedor. O valor pago entra nas despesas e o custo de cada pacote é calculado pelo preço do quilo, para o lucro das vendas sair certo.</p>
-      <div class="fg"><label class="s2">Data da compra<input type="date" name="data" value="${window.DB.hoje()}" required></label>
-       <label class="s4">Produto<select name="prod">${prods.map(p => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('')}</select></label>
-       <label class="s2">Quantidade comprada (kg)<input name="kg" inputmode="decimal" required placeholder="Ex.: 10"></label>
-       <label class="s2">Valor pago (total)<input name="valor" inputmode="decimal" required placeholder="0,00"></label>
-       <label class="s2">Embalagem por pacote<input name="emb" inputmode="decimal" placeholder="0,00" title="Saco a vácuo, etiqueta: opcional"></label>
-       <label class="s4">Fornecedor (opcional)<input name="forn" autocomplete="off" placeholder="Ex.: Distribuidora Norte"></label>
-       <label class="s2">Validade (opcional)<input type="date" name="val"></label></div>
+      <div class="fg"><label class="s2">Data da compra<input type="date" name="data" value="${o.data || window.DB.hoje()}" required></label>
+       <label class="s4">Produto<select name="prod">${prods.map(p => `<option value="${esc(p.id)}" ${oProd && p.id === oProd.id ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label>
+       <label class="s2">Quantidade comprada (kg)<input name="kg" inputmode="decimal" required placeholder="Ex.: 10" value="${brv(o.kg)}"></label>
+       <label class="s2">Valor pago (total)<input name="valor" inputmode="decimal" required placeholder="0,00" value="${brv(o.valor)}"></label>
+       <label class="s2">Embalagem por pacote<input name="emb" inputmode="decimal" placeholder="0,00" title="Saco a vácuo, etiqueta: opcional" value="${brv(o.emb)}"></label>
+       <label class="s4">Fornecedor (opcional)<input name="forn" autocomplete="off" placeholder="Ex.: Distribuidora Norte" value="${esc(o.forn || '')}"></label>
+       <label class="s2">Validade (opcional)<input type="date" name="val" value="${oVal}"></label></div>
       <div><p class="lbl">Pacotes que você já embalou</p><p class="small mut">Pode deixar em 0 e lançar depois em “+ Pacotes”, na tabela do estoque.</p><div class="rows" id="lrows"></div></div>
       <label class="check"><input type="checkbox" name="upd" checked> Atualizar o custo dos pacotes com o desta compra</label>
       <div class="totbox" id="lt"></div><p class="err" id="lErr"></p>
-      <div class="mfoot"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn" type="submit">Registrar compra</button></div></form>`, body => {
+      <div class="mfoot"><button type="button" class="btn ghost" data-close>Voltar</button><button class="btn" type="submit">${orig ? 'Salvar e cancelar a anterior' : 'Registrar compra'}</button></div></form>`, body => {
       const f = body.querySelector('#lf'), rows = body.querySelector('#lrows');
       const prod = () => prods.find(p => p.id === f.prod.value);
       const vars = () => prod().variantes.filter(v => v.ativo);
       const custoPac = v => { const kg = kgNum(f.kg.value), val = num(f.valor.value); return kg > 0 ? Math.round((val / kg * v.gramas / 1000 + num(f.emb.value)) * 100) / 100 : 0; };
-      const drawRows = () => { rows.innerHTML = vars().map(v => `<div class="row lote" data-v="${v.id}"><span class="lnm">${kgl(v.gramas)}</span><label>Pacotes<input name="q" type="number" min="0" value="0" inputmode="numeric"></label><span class="lcu small mut"></span></div>`).join(''); };
+      const drawRows = () => { rows.innerHTML = vars().map(v => `<div class="row lote" data-v="${v.id}"><span class="lnm">${kgl(v.gramas)}</span><label>Pacotes<input name="q" type="number" min="0" value="${(oPac.find(x => x.v.id === v.id) || {}).q || 0}" inputmode="numeric"></label><span class="lcu small mut"></span></div>`).join(''); };
       const calc = () => {
         const kg = kgNum(f.kg.value), val = num(f.valor.value); let g = 0;
         rows.querySelectorAll('.row').forEach(r => { const v = vars().find(x => x.id === +r.dataset.v), q = +r.querySelector('[name=q]').value || 0; g += q * v.gramas; r.querySelector('.lcu').textContent = kg > 0 ? `custo ${brl(custoPac(v))} por pacote (hoje ${+v.custo ? brl(v.custo) : 'sem custo'})` : ''; });
@@ -566,13 +646,14 @@
         const p = prod(), q = [...rows.querySelectorAll('.row')].map(r => ({ v: vars().find(x => x.id === +r.dataset.v), q: +r.querySelector('[name=q]').value || 0 }));
         const btn = f.querySelector('[type=submit]'); btn.disabled = true;
         try {
-          const forn = f.forn.value.trim().replace(/·/g, '-');
-          await DB.salvarDespesa({ data: f.data.value, descricao: `Compra: ${kgTxt(kg)} kg de ${p.nome}${forn ? ' · ' + forn : ''}${f.val.value ? ' · validade ' + dBR(f.val.value) : ''}`, categoria: 'Mercadoria', valor: val });
+          if (orig && !jaCancelada) { await cancelarCompra(o, 'Corrigida: substituída por uma cópia ajustada', oPac); jaCancelada = true; }
+          const forn = f.forn.value.trim().replace(/·/g, '-'), emb = num(f.emb.value), ref = 'C' + Date.now().toString(36).toUpperCase();
+          await DB.salvarDespesa({ data: f.data.value, descricao: `Compra: ${kgTxt(kg)} kg de ${p.nome}${forn ? ' · ' + forn : ''}${f.val.value ? ' · validade ' + dBR(f.val.value) : ''}${emb ? ' · embalagem ' + String(emb).replace('.', ',') : ''} · ref ${ref}`, categoria: 'Mercadoria', valor: val });
           if (f.upd.checked) await DB.salvarProduto({ ...p, variantes: vars().map(v => ({ id: v.id, gramas: v.gramas, preco: v.preco, custo: custoPac(v), ativo: v.ativo })) });
-          for (const x of q) if (x.q > 0) await DB.moverEstoque(x.v.id, x.q, 'entrada', `Compra de ${dBR(f.data.value)}`);
+          for (const x of q) if (x.q > 0) await DB.moverEstoque(x.v.id, x.q, 'entrada', `Compra ${ref} de ${dBR(f.data.value)}`);
           const n = q.reduce((s, x) => s + x.q, 0);
-          closeModal(); toast(`Compra registrada${n ? `: +${n} pacotes no estoque` : ''}`); render();
-        } catch (e2) { err.textContent = e2.message; btn.disabled = false; }
+          closeModal(); toast(orig ? 'Compra corrigida: a anterior foi cancelada' : `Compra registrada${n ? `: +${n} pacotes no estoque` : ''}`); render();
+        } catch (e2) { err.textContent = (jaCancelada ? 'A compra anterior já foi cancelada. ' : '') + e2.message; btn.disabled = false; }
       });
     });
   }
@@ -652,7 +733,7 @@
        ${Object.keys(porC).length ? `<div class="hbar">${Object.entries(porC).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div><span>${esc(c)}</span><span class="tr"><i style="width:${(v / cmax * 100).toFixed(1)}%"></i></span><b class="num">${brl(v)}</b></div>`).join('')}</div>` : '<p class="empty">Sem despesas no período.</p>'}</div>
      </div>
      <div class="card">${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="r">Valor</th><th></th></tr></thead><tbody>
-      ${list.map(d => `<tr><td>${dBR(d.data)}</td><td>${esc(d.descricao)}</td><td><span class="badge">${esc(d.categoria)}</span></td><td class="r num">${brl(d.valor)}</td><td class="r"><button class="link mut" data-del="${d.id}">Excluir</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nenhuma despesa lançada no período.</p>'}</div>`;
+      ${list.map(d => `<tr><td>${dBR(d.data)}</td><td>${esc(d.descricao)}</td><td><span class="badge">${esc(d.categoria)}</span></td><td class="r num">${brl(d.valor)}</td><td class="r">${RE_COMPRA.test(d.descricao) ? (/^Compra cancelada:/.test(d.descricao) ? '<span class="small mut">cancelada</span>' : '<a class="link mut" href="#estoque" title="Compras se cancelam no Estoque, para o estoque acompanhar">Cancelar no Estoque</a>') : `<button class="link mut" data-del="${d.id}">Excluir</button>`}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nenhuma despesa lançada no período.</p>'}</div>`;
     view.querySelector('#df').addEventListener('submit', async e => {
       e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const v = num(d.valor); if (!(v > 0)) { toast('Informe o valor', true); return; }
       await run(() => DB.salvarDespesa({ ...d, valor: v }), 'Despesa lançada'); render();

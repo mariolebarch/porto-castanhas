@@ -333,3 +333,23 @@ td .sub { display: block; font-size: 12px; color: var(--ink-3); }
   .rh-img { position: absolute; inset: 0; margin: 0; opacity: .16; -webkit-mask-image: none; mask-image: none; }
   .rh-t { padding: 20px; } .rhero h2 { font-size: 19px; }
 }
+/* cancelar / copiar registros: o que foi cancelado fica, riscado */
+tr.cx td { color: var(--ink-3); background: repeating-linear-gradient(135deg, transparent 0 9px, rgb(27 23 21 / .025) 9px 10px); }
+tr.cx td.num, tr.cx td:nth-child(n+5) .num, tr.cx td.r.num { text-decoration: line-through; text-decoration-color: rgb(27 23 21 / .35); }
+tr.cx .badge:not(.cxb) { opacity: .6; }
+.badge.cxb { display: flex; width: max-content; margin-top: 4px; color: var(--bad); background: #FBEDED; border-color: #F1CFCF; font-size: 11px; padding: 1px 7px; }
+.sub.cxm { color: var(--bad); }
+.btn.danger { color: var(--bad); }
+.btn.ghost.danger:hover { background: #FBEDED; border-color: #F1CFCF; }
+.btn.danger:not(.ghost) { background: var(--bad); color: #fff; } .btn.danger:not(.ghost):hover { background: #8E1A1A; }
+.hint { font-size: 13px; line-height: 1.5; color: var(--ink-2); padding: 10px 12px; border-radius: var(--r-sm); background: var(--sunk); border: 1px solid var(--line); }
+.hint.warn { background: var(--warnb); border-color: #F2DDB0; color: #6B4A06; }
+.recap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 14px; border-radius: var(--r-sm); border: 1px solid var(--line); }
+.recap b { font-weight: 600; font-size: 13.5px; } .recap span { font-size: 13px; color: var(--ink-2); } .recap .num { grid-column: 2; grid-row: 1 / 3; align-self: center; font-weight: 600; color: var(--ink); font-size: 15px; }
+.tnote { padding: 12px 0 0; }
+td .actions { flex-wrap: nowrap; justify-content: flex-end; }
+
+/* TEMPORÁRIO: link discreto para os dados de exemplo no Resumo */
+.ex-link { margin-top: 18px; text-align: right; }
+.ex-link button { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 12px; color: #8C847E; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ex-link button:hover { color: var(--ink, #1B1715); }

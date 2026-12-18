@@ -83,7 +83,11 @@
       async registrarVenda(o) {
         return must(await sb.rpc('registrar_venda', { p_data: o.data, p_canal: o.canal, p_cliente: o.cliente || null, p_pagamento: o.pagamento || null, p_itens: o.itens, p_frete: +o.frete || 0, p_obs: o.obs || null }));
       },
-      async excluirVenda(id) { return must(await sb.rpc('excluir_venda', { p_id: id })); },
+      async cancelarVenda(id, motivo) {
+        const r = await sb.rpc('cancelar_venda', { p_id: id, p_motivo: motivo || null });
+        if (r.error && /cancelar_venda|function|schema cache/i.test(r.error.message || '')) throw new Error('Falta ativar o cancelamento no banco: rode o arquivo supabase/cancelamentos.sql no Supabase (veja o LEIA-ME).');
+        return must(r);
+      },
       async moverEstoque(varianteId, qtd, tipo, obs) { return must(await sb.rpc('mover_estoque', { p_variante: varianteId, p_qtd: qtd, p_tipo: tipo, p_obs: obs || null })); },
       async movimentos(limit = 150) {
         return must(await sb.from('movimentos').select('*,variantes(gramas,produtos(nome))').order('criado_em', { ascending: false }).limit(limit))
@@ -183,13 +187,14 @@
       S.pedidos.unshift({ id: nid('pedidos'), codigo, status: 'aguardando', cliente: o.cliente || {}, itens: linhas, subtotal: r2(sub), frete: r2(fr), frete_info: o.freteInfo, total: r2(sub + fr), pagamento: o.pagamento, obs: o.obs || null, criado_em: d.toISOString(), atualizado_em: d.toISOString() });
       return { codigo, subtotal: r2(sub), frete: r2(fr), total: r2(sub + fr), itens: linhas };
     }
-    function excluirVenda(id) {
-      const v = S.vendas.find(x => x.id === +id); if (!v) return;
+    function cancelarVenda(id, motivo) { // a venda fica guardada, marcada como cancelada
+      const v = S.vendas.find(x => x.id === +id); if (!v) err('Venda não encontrada');
+      if (v.cancelada_em) err('Esta venda já foi cancelada');
+      const mot = String(motivo || '').trim().slice(0, 200) || 'Sem motivo informado';
       S.venda_itens.filter(i => i.venda_id === v.id).forEach(i => {
-        const va = vari(i.variante_id); if (va) { va.estoque += i.qtd; S.movimentos.push({ id: nid('movimentos'), variante_id: va.id, tipo: 'cancelamento', qtd: i.qtd, ref: `venda #${v.id} excluída`, obs: null, criado_em: new Date().toISOString() }); }
+        const va = vari(i.variante_id); if (va) { va.estoque += i.qtd; S.movimentos.push({ id: nid('movimentos'), variante_id: va.id, tipo: 'cancelamento', qtd: i.qtd, ref: `venda #${v.id} cancelada`, obs: mot, criado_em: new Date().toISOString() }); }
       });
-      S.venda_itens = S.venda_itens.filter(i => i.venda_id !== v.id);
-      S.vendas = S.vendas.filter(x => x.id !== v.id);
+      v.cancelada_em = new Date().toISOString(); v.motivo_cancel = mot;
       const ped = S.pedidos.find(p => p.id === v.pedido_id); if (ped) ped.status = 'aguardando';
     }
 
@@ -233,7 +238,7 @@
       },
       async cancelarPedido(id) {
         const p = S.pedidos.find(x => x.id === +id); if (!p) return;
-        const v = S.vendas.find(x => x.pedido_id === p.id); if (v) excluirVenda(v.id);
+        const v = S.vendas.find(x => x.pedido_id === p.id && !x.cancelada_em); if (v) cancelarVenda(v.id, 'Pedido do site cancelado');
         p.status = 'cancelado'; p.atualizado_em = new Date().toISOString(); save();
       },
       async vendas(de, ate) {
@@ -241,7 +246,7 @@
           .map(v => ({ ...v, itens: S.venda_itens.filter(i => i.venda_id === v.id).map(i => ({ ...i })) }));
       },
       async registrarVenda(o) { const id = lancar(o, null); save(); return id; },
-      async excluirVenda(id) { excluirVenda(id); save(); },
+      async cancelarVenda(id, motivo) { cancelarVenda(id, motivo); save(); },
       async moverEstoque(varianteId, qtd, tipo, obs) {
         const v = vari(varianteId); if (!v) err('Produto não encontrado');
         v.estoque += +qtd; S.movimentos.push({ id: nid('movimentos'), variante_id: v.id, tipo, qtd: +qtd, ref: null, obs: obs || null, criado_em: new Date().toISOString() });
@@ -269,13 +274,17 @@
     init() {
       if (ready) return ready;
       ready = (async () => {
-        if (CFG.supabaseUrl && CFG.supabaseAnonKey) {
+        // TEMPORÁRIO: "Ver com dados de exemplo" no Resumo. Liga a demonstração só nesta aba do navegador;
+        // nada é lido nem gravado no banco real. Para remover: apagar esta linha e o bloco marcado em admin.js.
+        const exemplo = sessionStorage.getItem('pc-exemplo') === '1';
+        if (CFG.supabaseUrl && CFG.supabaseAnonKey && !exemplo) {
           if (!window.supabase) await loadScript(SB_CDN);
           const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, storageKey: 'pc-admin-auth' } });
           Object.assign(window.DB, supabaseAdapter(sb));
         } else {
           const d = demoAdapter(); d.init(); delete d.init;
           Object.defineProperties(window.DB, Object.getOwnPropertyDescriptors(d));
+          window.DB.exemplo = exemplo;
         }
         return window.DB;
       })();
